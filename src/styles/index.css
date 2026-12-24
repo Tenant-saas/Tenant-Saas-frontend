@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@theme {
+  --font-sans: Inter, Arial, sans-serif;
+  --color-navy: #101c36;
+  --color-navy-soft: #1f3052;
+  --color-ink: #142841;
+  --color-muted: #546a82;
+  --color-faint: #91a4c6;
+  --color-brand: #4654d9;
+  --color-brand-bright: #5866ed;
+  --color-brand-soft: #eef0ff;
+  --color-line: #e0e6f0;
+  --color-canvas: #f5f7fc;
+  --color-card: #ffffff;
+  --color-success: #087965;
+  --color-success-soft: #def7ef;
+  --color-warning: #a75b0e;
+  --color-warning-soft: #fff0d9;
+  --color-purple: #8748ad;
+  --color-purple-soft: #f6eaff;
+  --color-sidebar-text: #d3ddf1;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fc;
+  color: #142841;
+  font-family: Inter, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.chart-grid {
+  background-image: linear-gradient(#eaf0fa 1px, transparent 1px);
+  background-size: 100% 48px;
+}
+
+.sidebar-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+aside:hover .sidebar-scroll,
+aside:focus-within .sidebar-scroll,
+.sidebar-scroll:focus-visible {
+  scrollbar-color: rgba(168, 189, 224, 0.55) transparent;
+}
+
+aside:hover .sidebar-scroll::-webkit-scrollbar-thumb,
+aside:focus-within .sidebar-scroll::-webkit-scrollbar-thumb,
+.sidebar-scroll:focus-visible::-webkit-scrollbar-thumb {
+  background: rgba(168, 189, 224, 0.45);
+}
+
+aside:hover .sidebar-scroll::-webkit-scrollbar-thumb:hover,
+.sidebar-scroll::-webkit-scrollbar-thumb:active {
+  background: rgba(211, 221, 241, 0.8);
+}
+
+@media (hover: none) {
+  .sidebar-scroll {
+    scrollbar-color: rgba(168, 189, 224, 0.55) transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(168, 189, 224, 0.45);
+  }
+}
+
+.module-tabs {
+  --accent: #4654d9;
+  --segment: #ffffff;
+  --segment-foreground: #142841;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.module-tabs .tabs__list-container {
+  max-width: 100%;
+  border: 1px solid #e0e6f0;
+  background: #eef2f8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.module-tabs .tabs__list[data-orientation='horizontal'] {
+  width: max-content;
+  min-width: 0;
+}
+
+.module-tabs .tabs__tab {
+  width: auto;
+  min-width: max-content;
+  flex: none;
+  padding-inline: 14px;
+  color: #546a82;
+}
+
+.module-tabs .tabs__tab[data-selected='true'] {
+  color: #4654d9;
+  font-weight: 600;
+}
+
+.module-tabs .tabs__indicator {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 28, 54, 0.08), 0 6px 16px rgba(70, 84, 217, 0.1);
+}
