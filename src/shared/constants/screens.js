@@ -26,6 +26,7 @@ function isEditScreen(item) {
 }
 
 function hideFromTabs(item, screens) {
+  if (item.showInTabs) return false;
   if (isCreateScreen(item)) return true;
   if (!screens.some((entry) => entry.view === 'table')) return false;
   if (screens[0] === item && (isRecordDetailScreen(item) || isEditScreen(item))) return false;
@@ -201,7 +202,7 @@ export const screens = [
       { screen: 'Business type list', view: 'table', data: 'businessTypes', columns: [
         { key: 'name', label: 'TYPE' }, { key: 'modules', label: 'MODULES' }, { key: 'tenants', label: 'TENANTS' }, { key: 'status', label: 'STATUS' },
       ] },
-      { screen: 'Editor', view: 'form', fields: [{ label: 'Name', value: 'Retail' }, { label: 'Status', value: 'Active' }] },
+      { screen: 'Editor', view: 'business-type-editor', data: 'businessTypes' },
       { screen: 'Default module assignment', view: 'table', data: 'modules', columns: [
         { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'plans', label: 'PLANS' }, { key: 'status', label: 'STATUS' },
       ] },
@@ -578,7 +579,7 @@ export const screens = [
       { screen: 'Journal list', view: 'table', data: 'journals', columns: [
         { key: 'name', label: 'JOURNAL' }, { key: 'account', label: 'ACCOUNT' }, { key: 'amount', label: 'AMOUNT' }, { key: 'status', label: 'STATUS' },
       ] },
-      { screen: 'Entry editor', view: 'form', fields: [{ label: 'Account', value: 'Sales revenue' }, { label: 'Amount', value: 'SAR 0' }, { label: 'Memo', value: '' }] },
+      { screen: 'Entry editor', view: 'entry-editor', showInTabs: true, subtitle: 'Enter matching debits and credits before posting.', cta: 'Journal list →', ctaTo: '/business-admin/chart-of-accounts-and-journals/journal-list', workflow: 'Create account, draft journal, validate, post, reverse, filter ledger', constraint: 'Debits equal credits; closed periods and mixed accounts rejected; posted entries immutable.', flowStep: '3 OF 4' },
       { screen: 'General ledger', view: 'table', data: 'journals', columns: [
         { key: 'account', label: 'ACCOUNT' }, { key: 'amount', label: 'AMOUNT' }, { key: 'date', label: 'DATE' }, { key: 'status', label: 'STATUS' },
       ] },
@@ -591,11 +592,9 @@ export const screens = [
       { screen: 'Voucher list', view: 'table', data: 'vouchers', columns: [
         { key: 'name', label: 'VOUCHER' }, { key: 'type', label: 'TYPE' }, { key: 'party', label: 'PARTY' }, { key: 'amount', label: 'AMOUNT' },
       ] },
-      { screen: 'Payment/receipt/journal forms', view: 'form', fields: [{ label: 'Type', value: 'Receipt' }, { label: 'Party', value: 'Noor Homes' }, { label: 'Amount', value: 'SAR 0' }] },
-      { screen: 'Detail', view: 'detail', data: 'vouchers' },
-      { screen: 'History', view: 'table', data: 'vouchers', columns: [
-        { key: 'name', label: 'VOUCHER' }, { key: 'party', label: 'PARTY' }, { key: 'amount', label: 'AMOUNT' }, { key: 'status', label: 'STATUS' },
-      ] },
+      { screen: 'Payment/receipt/journal forms', view: 'voucher-form', subtitle: 'Choose accounts, amount and payment method for this voucher.', cta: 'Detail →', ctaTo: '/business-admin/vouchers-and-payments/detail', workflow: 'Draft, approve, post, print, void through reversal', constraint: 'Do not double post; permissions and fiscal period verified; posted vouchers immutable.', flowStep: '2 OF 4', previewTo: '/business-admin/vouchers-and-payments/detail', continueTo: '/business-admin/vouchers-and-payments/detail' },
+      { screen: 'Detail', view: 'voucher-detail', showInTabs: true, data: 'voucherHistory', subtitle: 'Verify the parties and amounts before posting.', cta: 'History →', ctaTo: '/business-admin/vouchers-and-payments/history', workflow: 'Draft, approve, post, print, void through reversal', constraint: 'Do not double post; permissions and fiscal period verified; posted vouchers immutable.', flowStep: '3 OF 4', previewTo: '/business-admin/vouchers-and-payments/history', continueTo: '/business-admin/vouchers-and-payments/history' },
+      { screen: 'History', view: 'voucher-history', data: 'voucherHistory', subtitle: 'Check who changed or approved the voucher.', cta: 'Back to overview →', ctaTo: '/business-admin/business-dashboard/overview', workflow: 'Draft, approve, post, print, void through reversal', constraint: 'Do not double post; permissions and fiscal period verified; posted vouchers immutable.', flowStep: '4 OF 4' },
     ],
   }),
   ...defineModule({

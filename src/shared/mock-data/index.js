@@ -36,6 +36,7 @@ export const collections = {
   expenses: business.expenses,
   journals: business.journals,
   vouchers: business.vouchers,
+  voucherHistory: business.voucherHistory,
   workOrders: business.workOrders,
   projects: business.projects,
   receipts: cashier.receipts,

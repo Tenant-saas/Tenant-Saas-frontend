@@ -70,6 +70,15 @@ export const vouchers = [
   { id: 2, name: 'PV-188', type: 'Payment', party: 'Gulf PV Supply', amount: 'SAR 4,000', status: 'Posted' },
 ];
 
+export const voucherHistory = [
+  { id: '1042', reference: '#1042', name: 'Office rent', summary: 'SAR 3,600', updated: '22 Dec', status: 'Active', date: '22 Dec 2026', account: 'Cash in hand', party: 'Bright Offices', amount: 'SAR 3,600', method: 'Bank transfer', voucherRef: 'Office rent' },
+  { id: '1041', reference: '#1041', name: 'Supplier payment', summary: 'SAR 3,600', updated: '21 Dec', status: 'Active', date: '21 Dec 2026', account: 'Bank account', party: 'Gulf PV Supply', amount: 'SAR 3,600', method: 'Bank transfer', voucherRef: 'Supplier payment' },
+  { id: '1040', reference: '#1040', name: 'Fuel', summary: 'SAR 3,600', updated: '20 Dec', status: 'Pending', date: '20 Dec 2026', account: 'Cash in hand', party: 'Najd Cables', amount: 'SAR 3,600', method: 'Cash', voucherRef: 'Fuel' },
+  { id: '1039', reference: '#1039', name: 'Cash deposit', summary: 'SAR 3,600', updated: '19 Dec', status: 'Active', date: '19 Dec 2026', account: 'Cash in hand', party: 'Noor Homes', amount: 'SAR 3,600', method: 'Cash', voucherRef: 'Cash deposit' },
+  { id: '1038', reference: '#1038', name: 'Utilities', summary: 'SAR 3,600', updated: '18 Dec', status: 'Active', date: '18 Dec 2026', account: 'Bank account', party: 'Bright Offices', amount: 'SAR 3,600', method: 'Bank transfer', voucherRef: 'Utilities' },
+  { id: '1037', reference: '#1037', name: 'Refund', summary: 'SAR 3,600', updated: '17 Dec', status: 'Active', date: '17 Dec 2026', account: 'Cash in hand', party: 'Walk-in customer', amount: 'SAR 3,600', method: 'Cash', voucherRef: 'Refund' },
+];
+
 export const workOrders = [
   { id: 1, name: 'WO-77', customer: 'Noor Homes', assignee: 'Faisal Omar', status: 'In progress' },
   { id: 2, name: 'WO-76', customer: 'Bright Offices', assignee: 'Hana Yusuf', status: 'Scheduled' },
