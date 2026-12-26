@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Building2, Eye, EyeOff, Layers3, ShieldCheck } from 'lucide-react';
 import Button from '../../shared/components/Button.jsx';
 import Input from '../../shared/components/Input.jsx';
@@ -144,6 +144,11 @@ export default function LoginPage() {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
+              </div>
+              <div className="text-right">
+                <Link to="/forgot-password" className="text-sm font-medium text-brand">
+                  Forgot password?
+                </Link>
               </div>
             </div>
 

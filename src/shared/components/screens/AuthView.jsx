@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { demoUser, workspaces } from '../../mock-data/index.js';
 import { useToast } from '../../hooks/useToast.jsx';
 import Button from '../Button.jsx';
+import ForgotPasswordForm from '../ForgotPasswordForm.jsx';
 import Input from '../Input.jsx';
 
 export default function AuthView({ screen }) {
@@ -79,6 +80,16 @@ export default function AuthView({ screen }) {
     );
   }
 
+  if (name.includes('reset')) {
+    return (
+      <div className="rounded-2xl border border-line bg-white p-6 md:p-8">
+        <div className="max-w-md">
+          <ForgotPasswordForm loginTo="/shared-account/authentication-and-onboarding/login" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-line bg-white p-6">
       <h3 className="text-2xl font-semibold text-ink">{screen.screen}</h3>
@@ -86,7 +97,6 @@ export default function AuthView({ screen }) {
       <div className="mt-6 max-w-md space-y-4">
         <Input label="Email address" defaultValue={demoUser.email} />
         {name.includes('mfa') ? <Input label="Authentication code" defaultValue="123456" /> : null}
-        {name.includes('reset') ? <Input label="New password" type="password" /> : null}
         <Button
           onClick={() => {
             push(`${screen.screen} completed in demo state`);
