@@ -66,14 +66,12 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
 
-          <p className="relative hidden text-xs text-[#9eb0d0] lg:block">Frontend demonstration for the tenantSaaS panels.</p>
         </section>
 
         <section className="relative flex min-h-[58vh] items-center justify-center bg-[#f7f9fd] px-6 py-8 sm:px-10 lg:min-h-screen lg:px-16">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(70,84,217,0.08),transparent_32%)]" />
           <div className="relative w-full max-w-105">
             <ForgotPasswordForm />
-            <p className="mt-4 text-center text-xs text-muted">Frontend demonstration only. No live email is sent.</p>
           </div>
         </section>
       </div>

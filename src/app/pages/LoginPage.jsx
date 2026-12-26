@@ -104,7 +104,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="relative hidden text-xs text-[#9eb0d0] lg:block">Frontend demonstration for the tenantSaaS panels.</p>
         </section>
 
         <section className="relative flex min-h-[58vh] items-center justify-center bg-[#f7f9fd] px-6 py-8 sm:px-10 lg:min-h-screen lg:px-16">
@@ -152,26 +151,11 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-2xl border border-line bg-white p-4 shadow-[0_8px_20px_rgba(16,28,54,0.04)]">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-ink">Demo account</p>
-                  <p className="mt-1 text-xs leading-5 text-muted">
-                    {DEMO_EMAIL}
-                    <span className="px-1.5 text-faint">/</span>
-                    {DEMO_PASSWORD}
-                  </p>
-                </div>
-                <Button type="button" variant="secondary" className="h-9 shrink-0 px-3" onClick={fillDemo}>
-                  Use demo
-                </Button>
-              </div>
-            </div>
+          
 
             <Button type="submit" className="mt-6 w-full">
               Sign in →
             </Button>
-            <p className="mt-4 text-center text-xs text-muted">Frontend demonstration only. No live authentication is used.</p>
           </form>
         </section>
       </div>
