@@ -5,6 +5,7 @@ import { cashierRoutes } from '../../panels/cashier/routes.jsx';
 import { sharedAccountRoutes } from '../../panels/shared-account/routes.jsx';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
+import ResetPasswordPage from '../pages/ResetPasswordPage.jsx';
 import RequireAuth from './RequireAuth.jsx';
 
 export default function AppRoutes() {
@@ -13,6 +14,7 @@ export default function AppRoutes() {
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<RequireAuth />}>
         {superAdminRoutes}
         {businessAdminRoutes}

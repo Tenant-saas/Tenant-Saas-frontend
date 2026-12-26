@@ -1,59 +1,55 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { InputOTP, Label, REGEXP_ONLY_DIGITS } from '@heroui/react';
 import Button from './Button.jsx';
 import Input from './Input.jsx';
 import { useToast } from '../hooks/useToast.jsx';
+import { useRequestPasswordReset } from '../../queries/auth/auth.queries.js';
 
-const DEMO_EMAIL = 'zakirya@example.com';
-const DEMO_OTP = '123456';
 
 export default function ForgotPasswordForm({ loginTo = '/login' }) {
   const navigate = useNavigate();
   const { push } = useToast();
-  const [email, setEmail] = useState(DEMO_EMAIL);
-  const [otp, setOtp] = useState('');
-  const [step, setStep] = useState('email');
-  const emailLocked = step !== 'email';
+  const resetMutation = useRequestPasswordReset();
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const [resetToken, setResetToken] = useState('');
 
-  function sendOtp(event) {
+  function sendReset(event) {
     event.preventDefault();
     if (!email.trim()) {
       push('Email is required.', 'warning');
       return;
     }
-    setOtp('');
-    setStep('otp');
-    push(`Verification code sent to ${email.trim()}. Demo code: ${DEMO_OTP}`);
-  }
 
-  function verifyOtp(event) {
-    event.preventDefault();
-    if (otp.length !== 6) {
-      push('Enter the 6-digit verification code.', 'warning');
-      return;
-    }
-    if (otp !== DEMO_OTP) {
-      push('The verification code is incorrect.', 'warning');
-      return;
-    }
-    push('Code verified. Sign in with your account.');
-    navigate(loginTo, { replace: true });
+    resetMutation.mutate(
+      { email: email.trim() },
+      {
+        onSuccess: (data) => {
+          setSent(true);
+          const token = data?.resetToken || '';
+          setResetToken(token);
+          // navigate(`/reset-password?token=${encodeURIComponent(resetToken)}`);
+          navigate(loginTo);
+          push('Password reset requested. Check your email.');
+        },
+        onError: (error) => {
+          push(error.message || 'Unable to request a password reset.', 'warning');
+        },
+      },
+    );
   }
 
   function changeEmail() {
-    setStep('email');
-    setOtp('');
+    setSent(false);
+    setResetToken('');
   }
 
   return (
-    <form className="w-full" onSubmit={step === 'email' ? sendOtp : verifyOtp}>
+    <form className="w-full" onSubmit={sendReset}>
       <p className="text-xs font-semibold tracking-[0.16em] text-brand">ACCOUNT RECOVERY</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Forgot password</h2>
       <p className="mt-2 text-sm text-muted">
-        {step === 'email'
-          ? 'Enter your work email to receive a verification code.'
-          : 'Enter the 6-digit code sent to your email.'}
+        {sent ? 'Check your email for the reset link.' : 'Enter your work email to receive a password reset link.'}
       </p>
 
       <div className="mt-8 space-y-4">
@@ -64,47 +60,20 @@ export default function ForgotPasswordForm({ loginTo = '/login' }) {
             type="email"
             autoComplete="username"
             value={email}
-            disabled={emailLocked}
+            disabled={sent}
             onChange={(event) => setEmail(event.target.value)}
           />
-          {emailLocked ? (
+          {sent ? (
             <button type="button" className="mt-2 text-sm font-medium text-brand" onClick={changeEmail}>
               Change email
             </button>
           ) : null}
         </div>
-
-        {step === 'otp' ? (
-          <div>
-            <Label className="mb-1.5 block text-sm font-medium text-ink">Verification code</Label>
-            <InputOTP
-              maxLength={6}
-              value={otp}
-              onChange={setOtp}
-              variant="secondary"
-              pattern={REGEXP_ONLY_DIGITS}
-              autoFocus
-            >
-              <InputOTP.Group>
-                <InputOTP.Slot index={0} />
-                <InputOTP.Slot index={1} />
-                <InputOTP.Slot index={2} />
-              </InputOTP.Group>
-              <InputOTP.Separator />
-              <InputOTP.Group>
-                <InputOTP.Slot index={3} />
-                <InputOTP.Slot index={4} />
-                <InputOTP.Slot index={5} />
-              </InputOTP.Group>
-            </InputOTP>
-            <p className="mt-2 text-xs text-muted">Demo code: {DEMO_OTP}</p>
-          </div>
-        ) : null}
       </div>
 
-      <Button type="submit" className="mt-6 w-full">
-        {step === 'email' ? 'Send code →' : 'Verify code →'}
-      </Button>
+      <Button type="submit" className="mt-6 w-full" disabled={resetMutation.isPending}>
+          {resetMutation.isPending ? 'Sending…' : 'Send reset link →'}
+        </Button>
       <Link to={loginTo} className="mt-4 block text-center text-sm font-medium text-brand">
         Back to sign in
       </Link>

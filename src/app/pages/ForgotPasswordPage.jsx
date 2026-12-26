@@ -3,8 +3,8 @@ import ForgotPasswordForm from '../../shared/components/ForgotPasswordForm.jsx';
 import ToastHost from '../../shared/components/ToastHost.jsx';
 
 const FEATURES = [
-  { icon: MailCheck, title: 'Confirm your email', text: 'We send a one-time code to the address on the account.' },
-  { icon: KeyRound, title: 'Enter the OTP', text: 'The email stays locked while you enter the verification code.' },
+  { icon: MailCheck, title: 'Confirm your email', text: 'We send a reset link to the address on the account.' },
+  { icon: KeyRound, title: 'Open the reset link', text: 'Use the token from email to set a new password.' },
 ];
 
 function BrandMark() {
@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
               Recover access to the platform console
             </h1>
             <p className="mt-4 max-w-lg text-sm leading-6 text-[#c5d2ea] sm:text-base">
-              Start with your work email. After the code is sent, the email stays locked and the OTP fields open.
+              Start with your work email. After the reset request is sent, the email stays locked.
             </p>
 
             <div className="mt-8 hidden space-y-3 lg:block">

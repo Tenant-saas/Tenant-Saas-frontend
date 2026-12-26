@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useLogout } from '../../queries/auth/auth.queries.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import Dropdown from './Dropdown.jsx';
 import Icon from './Icon.jsx';
@@ -14,6 +15,7 @@ export default function Header({
 }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const logoutMutation = useLogout();
 
   return (
     <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 md:px-6">
@@ -56,7 +58,12 @@ export default function Header({
               id: 'sign-out',
               label: 'Sign out',
               variant: 'danger',
-              onClick: () => {
+              onClick: async () => {
+                try {
+                  await logoutMutation.mutateAsync();
+                } catch {
+                  // Local session still clears if the API logout call fails.
+                }
                 logout();
                 navigate('/login', { replace: true });
               },

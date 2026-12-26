@@ -4,11 +4,10 @@ import { Building2, Eye, EyeOff, Layers3, ShieldCheck } from 'lucide-react';
 import Button from '../../shared/components/Button.jsx';
 import Input from '../../shared/components/Input.jsx';
 import ToastHost from '../../shared/components/ToastHost.jsx';
-import { LOGIN_HOME, useAuth } from '../../shared/hooks/useAuth.jsx';
+import { homeForSession, useAuth } from '../../shared/hooks/useAuth.jsx';
 import { useToast } from '../../shared/hooks/useToast.jsx';
+import { useLogin } from '../../queries/auth/auth.queries.js';
 
-const DEMO_EMAIL = 'zakirya@example.com';
-const DEMO_PASSWORD = 'password';
 
 const FEATURES = [
   { icon: Building2, title: 'Tenant operations', text: 'Review businesses, plans, and billing from one console.' },
@@ -36,18 +35,13 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { session, login } = useAuth();
   const { push } = useToast();
-  const [email, setEmail] = useState(DEMO_EMAIL);
-  const [password, setPassword] = useState(DEMO_PASSWORD);
+  const loginMutation = useLogin();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   if (session) {
-    return <Navigate to={LOGIN_HOME} replace />;
-  }
-
-  function fillDemo() {
-    setEmail(DEMO_EMAIL);
-    setPassword(DEMO_PASSWORD);
-    push('Demo credentials filled');
+    return <Navigate to={homeForSession(session)} replace />;
   }
 
   function handleSubmit(event) {
@@ -56,10 +50,25 @@ export default function LoginPage() {
       push('Email and password are required.', 'warning');
       return;
     }
-
-    login({ email: email.trim(), password });
-    push('Signed in');
-    navigate(LOGIN_HOME, { replace: true });
+    loginMutation.mutate(
+      { email: email.trim(), password },
+      {
+        onSuccess: (result) => {
+          const next = login({
+            user: result.user,
+            token: result.accessToken,
+            csrfToken: result.csrfToken,
+            platformAdmin: result.platformAdmin,
+            email: email.trim(),
+          });
+          push('Signed in');
+          navigate(homeForSession(next), { replace: true });
+        },
+        onError: (error) => {
+          push(error.message || 'Unable to sign in.', 'warning');
+        },
+      },
+    );
   }
 
   return (
@@ -153,8 +162,8 @@ export default function LoginPage() {
 
           
 
-            <Button type="submit" className="mt-6 w-full">
-              Sign in →
+            <Button type="submit" className="mt-6 w-full" disabled={loginMutation.isPending}>
+              {loginMutation.isPending ? 'Signing in…' : 'Sign in →'}
             </Button>
           </form>
         </section>
