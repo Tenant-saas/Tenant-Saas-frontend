@@ -41,7 +41,7 @@ export default function VoucherHistoryView({ screen }) {
         ))}
       </div>
       <div className="hidden overflow-x-auto md:block">
-        <table className="min-w-[640px] w-full text-left">
+        <table className="min-w-160 w-full text-left">
           <thead>
             <tr className="border-y border-[#eef2f7] bg-[#f7f9fc] text-[11px] font-semibold tracking-[0.12em] text-[#8aa0b8]">
               <th className="px-5 py-3 font-semibold md:px-7">REFERENCE</th>

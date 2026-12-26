@@ -141,7 +141,7 @@ export default function BusinessTypeEditorView({ screen }) {
           >
             Preview / Sample record
           </button>
-          <Button type="submit" className="min-w-[148px] self-stretch sm:w-auto sm:self-auto">
+          <Button type="submit" className="min-w-37 self-stretch sm:w-auto sm:self-auto">
             Continue →
           </Button>
         </div>
