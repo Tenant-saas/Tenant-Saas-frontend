@@ -1,6 +1,5 @@
 {
     "rewrites": [
-      { "source": "/api/:path*", "destination": "https://tenantsaasapi.vercel.app/api/:path*" },
       { "source": "/(.*)", "destination": "/"  }
     ]
   }
