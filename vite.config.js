@@ -8,5 +8,11 @@ export default defineConfig({
   server: {
     port: 5000,
     strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'https://tenantsaasapi.vercel.app',
+        changeOrigin: true,
+      },
+    },
   },
 });

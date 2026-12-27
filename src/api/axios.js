@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const AUTH_SESSION_KEY = 'tenantsaas.session';
 
-export const API_BASE_URL = import.meta.env.API_BASE_URL;
+export const API_BASE_URL = import.meta.env.API_BASE_URL || '/api/v1';
 
 const AUTH_COOKIE_NAMES = {
   token: 'access_token',
