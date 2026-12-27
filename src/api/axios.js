@@ -136,7 +136,11 @@ api.interceptors.response.use(
       }
     }
 
-    return Promise.reject(new Error(getApiErrorMessage(error)));
+    const apiError = new Error(getApiErrorMessage(error));
+    apiError.status = error.response?.status;
+    apiError.code = error.response?.data?.error?.code;
+    apiError.details = error.response?.data?.error?.details;
+    return Promise.reject(apiError);
   },
 );
 

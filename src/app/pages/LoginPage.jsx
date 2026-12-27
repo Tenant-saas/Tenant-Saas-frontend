@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Building2, Eye, EyeOff, Layers3, ShieldCheck } from 'lucide-react';
 import Button from '../../shared/components/Button.jsx';
+import CaptchaWidget from '../../shared/components/CaptchaWidget.jsx';
 import Input from '../../shared/components/Input.jsx';
 import ToastHost from '../../shared/components/ToastHost.jsx';
-import { homeForSession, useAuth } from '../../shared/hooks/useAuth.jsx';
+import { SUPER_ADMIN_HOME, homeForSession, useAuth } from '../../shared/hooks/useAuth.jsx';
 import { getAuthToken } from '../../api/axios.js';
+import { loginRequiresCaptcha } from '../../api/auth.api.js';
 import { useToast } from '../../shared/hooks/useToast.jsx';
 import { useLogin } from '../../queries/auth/auth.queries.js';
 
@@ -64,6 +66,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [needsCaptcha, setNeedsCaptcha] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   if (session) {
     return <Navigate to={homeForSession(session)} replace />;
@@ -78,14 +83,9 @@ export default function LoginPage() {
     return <Navigate to={SUPER_ADMIN_HOME} replace />;
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    if (!email.trim() || !password) {
-      push('Email and password are required.', 'warning');
-      return;
-    }
+  function submitLogin(token = captchaToken) {
     loginMutation.mutate(
-      { email: email.trim(), password },
+      { email: email.trim(), password, turnstileToken: token || undefined },
       {
         onSuccess: (result) => {
           const next = login({
@@ -99,10 +99,35 @@ export default function LoginPage() {
           navigate(homeForSession(next), { replace: true });
         },
         onError: (error) => {
+          if (loginRequiresCaptcha(error)) {
+            setNeedsCaptcha(true);
+            setCaptchaToken('');
+            if (needsCaptcha) setCaptchaResetKey((value) => value + 1);
+          } else if (needsCaptcha) {
+            setCaptchaToken('');
+            setCaptchaResetKey((value) => value + 1);
+          }
           push(error.message || 'Unable to sign in.', 'warning');
         },
       },
     );
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!email.trim() || !password) {
+      push('Email and password are required.', 'warning');
+      return;
+    }
+    if (needsCaptcha && !captchaToken) {
+      push('Complete the CAPTCHA to continue.', 'warning');
+      return;
+    }
+    submitLogin();
+  }
+
+  function handleCaptchaChange(token) {
+    setCaptchaToken(token);
   }
 
   return (
@@ -192,9 +217,14 @@ export default function LoginPage() {
                   Forgot password?
                 </Link>
               </div>
+              {needsCaptcha ? (
+                <CaptchaWidget
+                  resetKey={captchaResetKey}
+                  onChange={handleCaptchaChange}
+                  onError={(error) => push(error.message || 'CAPTCHA could not be loaded.', 'warning')}
+                />
+              ) : null}
             </div>
-
-          
 
             <Button type="submit" className="mt-6 w-full" disabled={loginMutation.isPending}>
               {loginMutation.isPending ? 'Signing in…' : 'Sign in →'}

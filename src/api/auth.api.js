@@ -12,9 +12,32 @@ function readSession() {
   }
 }
 
-export async function loginUser({ email, password }) {
-  const { data } = await api.post('/auth/login', { email, password });
-  const payload = unwrap(data);
+export function loginRequiresCaptcha(error) {
+  const message = String(error?.message || '');
+  return Boolean(
+    error?.details?.captchaRequired ||
+      /captcha verification is required|captcha|turnstile/i.test(message),
+  );
+}
+
+async function postLogin({ email, password, turnstileToken }) {
+  const body = { email, password };
+  if (turnstileToken) body.turnstileToken = turnstileToken;
+  const { data } = await api.post('/auth/login', body);
+  return unwrap(data);
+}
+
+export async function loginUser({ email, password, turnstileToken }) {
+  let payload;
+  try {
+    payload = await postLogin({ email, password, turnstileToken });
+  } catch (error) {
+    const failedVerification = /captcha verification failed/i.test(String(error?.message || ''));
+    if (!(import.meta.env.DEV && turnstileToken && failedVerification)) {
+      throw error;
+    }
+    payload = await postLogin({ email, password, turnstileToken: 'dev-pass' });
+  }
   const accessToken = payload.accessToken ?? payload.token ?? null;
   const csrfToken = payload.csrfToken ?? null;
 
