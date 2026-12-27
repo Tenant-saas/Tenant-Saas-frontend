@@ -1,32 +1,53 @@
 import axios from 'axios';
 
-export const AUTH_TOKEN_KEY = 'tenantsaas.token';
-export const AUTH_CSRF_KEY = 'tenantsaas.csrf';
 export const AUTH_SESSION_KEY = 'tenantsaas.session';
 
 export const API_BASE_URL = import.meta.env.API_BASE_URL;
 
+const AUTH_COOKIE_NAMES = {
+  token: 'access_token',
+  csrf: 'csrf_token',
+};
+
+function getCookie(name) {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function setCookie(name, value) {
+  if (typeof document === 'undefined') return;
+  if (value) {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=/; SameSite=Lax${secure}`;
+  } else {
+    document.cookie = `${name}=; path=/; Max-Age=0`;
+  }
+}
+
 export function getAuthToken() {
-  return sessionStorage.getItem(AUTH_TOKEN_KEY);
+  return getCookie(AUTH_COOKIE_NAMES.token);
 }
 
 export function setAuthToken(token) {
-  if (token) sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-  else sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  setCookie(AUTH_COOKIE_NAMES.token, token);
 }
 
 export function getCsrfToken() {
-  return sessionStorage.getItem(AUTH_CSRF_KEY);
+  return getCookie(AUTH_COOKIE_NAMES.csrf);
+}
+
+export function getCsrfCookie() {
+  return getCsrfToken();
 }
 
 export function setCsrfToken(token) {
-  if (token) sessionStorage.setItem(AUTH_CSRF_KEY, token);
-  else sessionStorage.removeItem(AUTH_CSRF_KEY);
+  setCookie(AUTH_COOKIE_NAMES.csrf, token);
 }
 
 export function clearAuthStorage() {
-  sessionStorage.removeItem(AUTH_TOKEN_KEY);
-  sessionStorage.removeItem(AUTH_CSRF_KEY);
+  setCookie(AUTH_COOKIE_NAMES.token, null);
+  setCookie(AUTH_COOKIE_NAMES.csrf, null);
   sessionStorage.removeItem(AUTH_SESSION_KEY);
 }
 

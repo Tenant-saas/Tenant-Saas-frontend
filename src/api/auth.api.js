@@ -1,4 +1,4 @@
-import api, { AUTH_SESSION_KEY, setAuthToken, setCsrfToken } from './axios.js';
+import api, { AUTH_SESSION_KEY, getCsrfToken, setAuthToken, setCsrfToken } from './axios.js';
 
 function unwrap(payload) {
   return payload?.data ?? payload ?? {};
@@ -39,7 +39,12 @@ export async function refreshSession() {
 }
 
 export async function logoutUser() {
-  const { data } = await api.post('/auth/logout');
+  const csrfToken = getCsrfToken();
+  const { data } = await api.post('/auth/logout', null, {
+    headers: {
+      ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
+    },
+  });
   return unwrap(data);
 }
 
