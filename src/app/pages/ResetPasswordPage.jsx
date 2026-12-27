@@ -41,7 +41,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f7f9fd] px-6 py-10">
-      <form className="w-full max-w-[420px] rounded-3xl border border-line bg-white p-8 shadow-[0_12px_32px_rgba(20,40,80,0.04)]" onSubmit={handleSubmit}>
+      <form className="w-full max-w-105 rounded-3xl border border-line bg-white p-8 shadow-[0_12px_32px_rgba(20,40,80,0.04)]" onSubmit={handleSubmit}>
         <p className="text-xs font-semibold tracking-[0.16em] text-brand">ACCOUNT RECOVERY</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">Reset password</h1>
         <p className="mt-2 text-sm text-muted">Enter the reset token and a new password of at least 10 characters.</p>

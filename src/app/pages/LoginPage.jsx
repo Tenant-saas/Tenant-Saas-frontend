@@ -18,7 +18,7 @@ const FEATURES = [
 function BrandMark({ light = false }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-end justify-center gap-0.5 rounded-[12px] bg-brand-bright px-1.5 pb-1.5 shadow-[0_8px_18px_rgba(88,102,237,0.35)]">
+      <div className="flex h-10 w-10 items-end justify-center gap-0.5 rounded-3xl bg-brand-bright px-1.5 pb-1.5 shadow-[0_8px_18px_rgba(88,102,237,0.35)]">
         <span className="h-3 w-1.5 rounded-sm bg-white" />
         <span className="h-4.5 w-1.5 rounded-sm bg-white" />
         <span className="h-6 w-1.5 rounded-sm bg-white" />
@@ -117,7 +117,7 @@ export default function LoginPage() {
 
         <section className="relative flex min-h-[58vh] items-center justify-center bg-[#f7f9fd] px-6 py-8 sm:px-10 lg:min-h-screen lg:px-16">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(70,84,217,0.08),transparent_32%)]" />
-          <form className="relative w-full max-w-[420px]" onSubmit={handleSubmit}>
+          <form className="relative w-full max-w-105" onSubmit={handleSubmit}>
             <p className="text-xs font-semibold tracking-[0.16em] text-brand">SUPER ADMIN</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Sign in</h2>
             <p className="mt-2 text-sm text-muted">Enter your work email and password to continue.</p>
