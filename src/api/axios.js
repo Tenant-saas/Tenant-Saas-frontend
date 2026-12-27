@@ -49,6 +49,7 @@ export function clearAuthStorage() {
   setCookie(AUTH_COOKIE_NAMES.token, null);
   setCookie(AUTH_COOKIE_NAMES.csrf, null);
   sessionStorage.removeItem(AUTH_SESSION_KEY);
+  localStorage.clear();
 }
 
 export function getApiErrorMessage(error, fallback = 'Request failed') {

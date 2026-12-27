@@ -40,7 +40,9 @@ export async function refreshSession() {
 
 export async function logoutUser() {
   const csrfToken = getCsrfToken();
-  const { data } = await api.post('/auth/logout', null, {
+  const { data } = await api.request({
+    method: 'post',
+    url: '/auth/logout',
     headers: {
       ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
     },
@@ -61,8 +63,8 @@ export async function requestPasswordReset({ email }) {
   return unwrap(data);
 }
 
-export async function confirmPasswordReset({ token, password }) {
-  const { data } = await api.post('/auth/password/reset/confirm', { token, password });
+export async function confirmPasswordReset({ email, otp, password }) {
+  const { data } = await api.post('/auth/password/reset/confirm', { email, otp, password });
   return unwrap(data);
 }
 
