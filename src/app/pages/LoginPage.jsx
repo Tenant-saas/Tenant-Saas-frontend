@@ -5,6 +5,7 @@ import Button from '../../shared/components/Button.jsx';
 import Input from '../../shared/components/Input.jsx';
 import ToastHost from '../../shared/components/ToastHost.jsx';
 import { homeForSession, useAuth } from '../../shared/hooks/useAuth.jsx';
+import { getAuthToken } from '../../api/axios.js';
 import { useToast } from '../../shared/hooks/useToast.jsx';
 import { useLogin } from '../../queries/auth/auth.queries.js';
 
@@ -31,6 +32,30 @@ function BrandMark({ light = false }) {
   );
 }
 
+function decodeJwtPayload(token) {
+  try {
+    const segment = token.split('.')[1];
+    const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  } catch {
+    return null;
+  }
+}
+
+function sessionFromAccessToken() {
+  const token = getAuthToken();
+  if (!token) return null;
+  const payload = decodeJwtPayload(token);
+  if (!payload?.sub) return null;
+  if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+  const platformAdmin = Boolean(payload.padm);
+  return {
+    id: payload.sub,
+    platformAdmin,
+    user: { id: payload.sub, platformAdmin },
+  };
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const { session, login } = useAuth();
@@ -42,6 +67,15 @@ export default function LoginPage() {
 
   if (session) {
     return <Navigate to={homeForSession(session)} replace />;
+  }
+
+  const restored = sessionFromAccessToken();
+  if (restored) {
+    login({
+      user: restored.user,
+      platformAdmin: restored.platformAdmin,
+    });
+    return <Navigate to={SUPER_ADMIN_HOME} replace />;
   }
 
   function handleSubmit(event) {
