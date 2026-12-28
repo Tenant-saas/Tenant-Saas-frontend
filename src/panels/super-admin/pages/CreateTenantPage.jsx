@@ -20,6 +20,8 @@ const EMPTY = {
   ownerName: '',
   ownerEmail: '',
   ownerPhone: '',
+  branchName: 'Main Branch',
+  branchCode: 'main',
 };
 
 export default function CreateTenantPage() {
@@ -36,10 +38,12 @@ export default function CreateTenantPage() {
 
   const typeOptions = useMemo(
     () =>
-      (typesQuery.data?.items || []).map((item) => ({
-        value: recordId(item),
-        label: item.name || item.code || recordId(item),
-      })),
+      (typesQuery.data?.items || [])
+        .filter((item) => String(item.status || 'active').toLowerCase() !== 'disabled')
+        .map((item) => ({
+          value: recordId(item),
+          label: item.name || item.code || recordId(item),
+        })),
     [typesQuery.data],
   );
   const moduleOptions = useMemo(
@@ -71,6 +75,8 @@ export default function CreateTenantPage() {
     if (!values.businessTypeId) nextErrors.businessTypeId = 'Business type is required';
     if (!values.ownerName.trim()) nextErrors.ownerName = 'Owner name is required';
     if (!values.ownerEmail.trim()) nextErrors.ownerEmail = 'Owner email is required';
+    if (!values.branchName.trim()) nextErrors.branchName = 'Branch name is required';
+    if (!values.branchCode.trim()) nextErrors.branchCode = 'Branch code is required';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
       push('Please complete the tenant onboarding fields.', 'warning');
@@ -89,6 +95,10 @@ export default function CreateTenantPage() {
             name: values.ownerName.trim(),
             email: values.ownerEmail.trim(),
             ...(values.ownerPhone.trim() ? { phone: values.ownerPhone.trim() } : {}),
+          },
+          branch: {
+            name: values.branchName.trim(),
+            code: values.branchCode.trim(),
           },
           ...(moduleIds.length ? { moduleIds } : {}),
         },
@@ -165,6 +175,18 @@ export default function CreateTenantPage() {
                 value={values.ownerPhone}
                 onChange={(event) => update('ownerPhone', event.target.value)}
               />
+            </div>
+            <div>
+              <Input label="Branch name" value={values.branchName} onChange={(event) => update('branchName', event.target.value)} />
+              {errors.branchName || errors['branch.name'] ? (
+                <p className="mt-1 text-xs text-warning">{errors.branchName || errors['branch.name']}</p>
+              ) : null}
+            </div>
+            <div>
+              <Input label="Branch code" value={values.branchCode} onChange={(event) => update('branchCode', event.target.value)} />
+              {errors.branchCode || errors['branch.code'] ? (
+                <p className="mt-1 text-xs text-warning">{errors.branchCode || errors['branch.code']}</p>
+              ) : null}
             </div>
             <div className="md:col-span-2">
               <IdCheckboxList

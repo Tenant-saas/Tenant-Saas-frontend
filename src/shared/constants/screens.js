@@ -187,7 +187,7 @@ export const screens = [
         { key: 'name', label: 'NAME' }, { key: 'code', label: 'CODE' }, { key: 'slug', label: 'SLUG' }, { key: 'status', label: 'STATUS' }, { key: 'businessType', label: 'BUSINESS TYPE' },
       ] },
       { screen: 'Create tenant', view: 'form', fields: [
-        { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Slug', value: '' }, { label: 'Business type', value: '' }, { label: 'Owner', value: '' }, { label: 'Owner email', value: '' }, { label: 'Owner phone', value: '' },
+        { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Slug', value: '' }, { label: 'Business type', value: '' }, { label: 'Owner', value: '' }, { label: 'Owner email', value: '' }, { label: 'Owner phone', value: '' }, { label: 'Branch name', value: 'Main Branch' }, { label: 'Branch code', value: 'main' },
       ] },
       { screen: 'Tenant detail', view: 'detail', data: 'tenants' },
       { screen: 'Edit tenant', view: 'tenant-editor', data: 'tenants' },

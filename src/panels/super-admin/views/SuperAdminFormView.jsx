@@ -51,7 +51,10 @@ export default function SuperAdminFormView({ screen }) {
   const pending = onboardMutation.isPending || createModuleMutation.isPending || createAdminMutation.isPending;
 
   const typeOptions = useMemo(
-    () => (typesQuery.data?.items || []).map((item) => ({ value: recordId(item), label: item.name || item.code || recordId(item) })),
+    () =>
+      (typesQuery.data?.items || [])
+        .filter((item) => String(item.status || 'active').toLowerCase() !== 'disabled')
+        .map((item) => ({ value: recordId(item), label: item.name || item.code || recordId(item) })),
     [typesQuery.data],
   );
   const moduleOptions = useMemo(
@@ -86,7 +89,7 @@ export default function SuperAdminFormView({ screen }) {
     event.preventDefault();
 
     if (screen.screen === 'Create tenant') {
-      if (!requireFields(['Name', 'Code', 'Slug', 'Business type', 'Owner', 'Owner email'])) {
+      if (!requireFields(['Name', 'Code', 'Slug', 'Business type', 'Owner', 'Owner email', 'Branch name', 'Branch code'])) {
         push('Please complete the required fields.', 'warning');
         return;
       }
@@ -99,6 +102,10 @@ export default function SuperAdminFormView({ screen }) {
           name: values.Owner.trim(),
           email: values['Owner email'].trim(),
           ...(values['Owner phone']?.trim() ? { phone: values['Owner phone'].trim() } : {}),
+        },
+        branch: {
+          name: values['Branch name'].trim(),
+          code: values['Branch code'].trim(),
         },
         ...(moduleIds.length ? { moduleIds } : {}),
       };

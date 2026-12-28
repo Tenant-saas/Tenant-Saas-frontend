@@ -115,7 +115,26 @@ export async function updateModule(payload) {
 
 export async function onboardTenant(payload, idempotencyKey) {
   const key = String(idempotencyKey || '').trim() || createIdempotencyKey();
-  const result = await platformAction({ method: 'onboardTenant', ...payload }, { idempotencyKey: key });
+  const owner = payload.owner || {};
+  const branch = payload.branch || {};
+  const body = {
+    method: 'onboardTenant',
+    name: payload.name,
+    code: payload.code,
+    slug: payload.slug,
+    businessTypeId: payload.businessTypeId,
+    owner: {
+      name: owner.name,
+      email: owner.email,
+      ...(owner.phone ? { phone: owner.phone } : {}),
+    },
+    branch: {
+      name: branch.name || 'Main Branch',
+      code: branch.code || 'main',
+    },
+    ...(Array.isArray(payload.moduleIds) && payload.moduleIds.length ? { moduleIds: payload.moduleIds } : {}),
+  };
+  const result = await platformAction(body, { idempotencyKey: key });
   return result.data;
 }
 
