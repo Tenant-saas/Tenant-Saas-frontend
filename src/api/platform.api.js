@@ -114,7 +114,8 @@ export async function updateModule(payload) {
 }
 
 export async function onboardTenant(payload, idempotencyKey) {
-  const result = await platformAction({ method: 'onboardTenant', ...payload }, { idempotencyKey });
+  const key = String(idempotencyKey || '').trim() || createIdempotencyKey();
+  const result = await platformAction({ method: 'onboardTenant', ...payload }, { idempotencyKey: key });
   return result.data;
 }
 

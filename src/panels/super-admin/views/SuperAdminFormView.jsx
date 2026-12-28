@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createIdempotencyKey } from '../../../api/platform.api.js';
 import Button from '../../../shared/components/Button.jsx';
@@ -41,7 +41,7 @@ export default function SuperAdminFormView({ screen }) {
   const [moduleIds, setModuleIds] = useState([]);
   const [dependencyIds, setDependencyIds] = useState([]);
   const [invitationToken, setInvitationToken] = useState('');
-  const [idempotencyKey] = useState(() => createIdempotencyKey());
+  const idempotencyRef = useRef({ key: createIdempotencyKey(), fingerprint: '' });
   const typesQuery = useBusinessTypes({ limit: 100 }, { enabled: screen.screen === 'Create tenant' });
   const modulesQuery = useModules({ limit: 100 }, { enabled: screen.screen === 'Create tenant' || screen.screen === 'Create module' });
   const onboardMutation = useOnboardTenant();
@@ -90,21 +90,27 @@ export default function SuperAdminFormView({ screen }) {
         push('Please complete the required fields.', 'warning');
         return;
       }
+      const payload = {
+        name: values.Name.trim(),
+        code: values.Code.trim(),
+        slug: values.Slug.trim(),
+        businessTypeId: String(values['Business type'] || '').trim(),
+        owner: {
+          name: values.Owner.trim(),
+          email: values['Owner email'].trim(),
+          ...(values['Owner phone']?.trim() ? { phone: values['Owner phone'].trim() } : {}),
+        },
+        ...(moduleIds.length ? { moduleIds } : {}),
+      };
+      const fingerprint = JSON.stringify(payload);
+      if (idempotencyRef.current.fingerprint && idempotencyRef.current.fingerprint !== fingerprint) {
+        idempotencyRef.current.key = createIdempotencyKey();
+      }
+      idempotencyRef.current.fingerprint = fingerprint;
       onboardMutation.mutate(
         {
-          idempotencyKey,
-          payload: {
-            name: values.Name.trim(),
-            code: values.Code.trim(),
-            slug: values.Slug.trim(),
-            businessTypeId: values['Business type'],
-            owner: {
-              name: values.Owner.trim(),
-              email: values['Owner email'].trim(),
-              ...(values['Owner phone']?.trim() ? { phone: values['Owner phone'].trim() } : {}),
-            },
-            ...(moduleIds.length ? { moduleIds } : {}),
-          },
+          idempotencyKey: idempotencyRef.current.key,
+          payload,
         },
         {
           onSuccess: (data) => {

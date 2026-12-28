@@ -4,12 +4,7 @@ export const AUTH_SESSION_KEY = 'tenantsaas.session';
 export const TENANT_ID_KEY = 'tenantsaas.tenantId';
 export const BRANCH_ID_KEY = 'tenantsaas.branchId';
 
-const configuredApiBaseUrl = import.meta.env.API_BASE_URL;
-const usesAbsoluteApiUrl = /^https?:\/\//i.test(String(configuredApiBaseUrl || ''));
-
-// Local Vite talks to the live API through a same-origin proxy so refresh/CSRF cookies are first-party.
-export const API_BASE_URL =
-  import.meta.env.DEV && usesAbsoluteApiUrl ? '/api/v1' : configuredApiBaseUrl;
+export const API_BASE_URL = import.meta.env.API_BASE_URL || 'https://tenantsaasapi.vercel.app/api/v1';
 
 const AUTH_COOKIE_NAMES = {
   token: 'access_token',
