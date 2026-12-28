@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Avatar, Button, Chip, Pagination, Table } from '@heroui/react';
 import { Eye, Pencil } from 'lucide-react';
 import Icon from './Icon.jsx';
+import Select from './Select.jsx';
 import { initials, statusTone } from '../utils/status.js';
 
 const CHIP_COLORS = {
@@ -13,7 +14,12 @@ const CHIP_COLORS = {
   muted: 'default',
 };
 
-const DEFAULT_PAGE_SIZE = 4;
+const DEFAULT_PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [
+  { value: '10', label: '10' },
+  { value: '50', label: '50' },
+  { value: '100', label: '100' },
+];
 
 function isStatusColumn(key) {
   return ['status', 'state'].includes(key);
@@ -63,7 +69,7 @@ function ActionIconButton({ label, onPress, className, children }) {
         ? createPortal(
             <div
               role="tooltip"
-              className="pointer-events-none fixed z-[80] -translate-x-1/2 -translate-y-full rounded-lg bg-navy px-2.5 py-1 text-xs font-medium text-white shadow-lg"
+              className="pointer-events-none fixed z-80 -translate-x-1/2 -translate-y-full rounded-lg bg-navy px-2.5 py-1 text-xs font-medium text-white shadow-lg"
               style={{ top: tip.top, left: tip.left }}
             >
               {label}
@@ -83,9 +89,10 @@ export default function DataTable({
   onEdit,
   label = 'Records',
   pagination = false,
-  pageSize = DEFAULT_PAGE_SIZE,
+  pageSize: initialPageSize = DEFAULT_PAGE_SIZE,
 }) {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(initialPageSize);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pages);
   const hasActions = Boolean(onDetail || onEdit);
@@ -112,7 +119,7 @@ export default function DataTable({
 
   return (
     <Table variant="secondary">
-      <Table.ScrollContainer>
+      <Table.ScrollContainer className="max-h-[350px] overflow-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
         <Table.Content
           aria-label={label}
           className="min-w-full"
@@ -200,38 +207,51 @@ export default function DataTable({
       </Table.ScrollContainer>
       {pagination ? (
         <Table.Footer>
-          <Pagination size="sm">
-            <Pagination.Summary>
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted">
               {start} to {end} of {rows.length} results
-            </Pagination.Summary>
-            <Pagination.Content>
-              <Pagination.Item>
-                <Pagination.Previous
-                  isDisabled={currentPage === 1}
-                  onPress={() => setPage((value) => Math.max(1, value - 1))}
-                >
-                  <Pagination.PreviousIcon />
-                  Prev
-                </Pagination.Previous>
-              </Pagination.Item>
-              {pageNumbers.map((pageNumber) => (
-                <Pagination.Item key={pageNumber}>
-                  <Pagination.Link isActive={pageNumber === currentPage} onPress={() => setPage(pageNumber)}>
-                    {pageNumber}
-                  </Pagination.Link>
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <div className="flex items-center gap-2">
+                <span className="whitespace-nowrap text-sm text-muted">Show</span>
+                <Select
+                  value={String(pageSize)}
+                  onChange={(event) => setPageSize(Number(event.target.value) || DEFAULT_PAGE_SIZE)}
+                  options={PAGE_SIZE_OPTIONS}
+                  className="w-24"
+                />
+              </div>
+              <Pagination size="sm">
+              <Pagination.Content>
+                <Pagination.Item>
+                  <Pagination.Previous
+                    isDisabled={currentPage === 1}
+                    onPress={() => setPage((value) => Math.max(1, value - 1))}
+                  >
+                    <Pagination.PreviousIcon />
+                    Prev
+                  </Pagination.Previous>
                 </Pagination.Item>
-              ))}
-              <Pagination.Item>
-                <Pagination.Next
-                  isDisabled={currentPage === pages}
-                  onPress={() => setPage((value) => Math.min(pages, value + 1))}
-                >
-                  Next
-                  <Pagination.NextIcon />
-                </Pagination.Next>
-              </Pagination.Item>
-            </Pagination.Content>
-          </Pagination>
+                {pageNumbers.map((pageNumber) => (
+                  <Pagination.Item key={pageNumber}>
+                    <Pagination.Link isActive={pageNumber === currentPage} onPress={() => setPage(pageNumber)}>
+                      {pageNumber}
+                    </Pagination.Link>
+                  </Pagination.Item>
+                ))}
+                <Pagination.Item>
+                  <Pagination.Next
+                    isDisabled={currentPage === pages}
+                    onPress={() => setPage((value) => Math.min(pages, value + 1))}
+                  >
+                    Next
+                    <Pagination.NextIcon />
+                  </Pagination.Next>
+                </Pagination.Item>
+              </Pagination.Content>
+              </Pagination>
+            </div>
+          </div>
         </Table.Footer>
       ) : null}
     </Table>

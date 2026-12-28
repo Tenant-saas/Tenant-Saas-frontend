@@ -12,7 +12,7 @@ import { isLiveData, mapPlatformRow } from '../utils/mapPlatformRows.js';
 
 function useLiveRows(screen, search, status) {
   const params = {
-    limit: 50,
+    limit: 100,
     ...(search ? { search } : {}),
     ...(status && status !== 'All' ? { status } : {}),
     ...(screen.screen === 'Suspension history' ? { status: 'suspended' } : {}),
