@@ -161,7 +161,7 @@ export const screens = [
     subtitle: 'View platform health and subscription performance',
     cta: '+ Create tenant',
     workflow: 'Drill into businesses and subscriptions → export aggregate statistics',
-    constraint: 'Totals use demonstration data for the selected period',
+    constraint: 'Dashboard totals come from POST /api/v1/platform where the API provides them.',
     screens: [
       { screen: 'Overview', view: 'dashboard', dashboard: 'platform', ctaTo: '/super-admin/tenant-management/create-tenant' },
       { screen: 'Revenue trends', view: 'dashboard', dashboard: 'platform' },
@@ -181,27 +181,29 @@ export const screens = [
     subtitle: 'Register and manage independent businesses',
     cta: 'Create tenant →',
     workflow: 'Create tenant → invite owner → activate or suspend → review usage',
-    constraint: 'Demonstration tenants only. Duplicate names are blocked in the form.',
+    constraint: 'Tenant records are loaded from POST /api/v1/platform.',
     screens: [
       { screen: 'Tenant list', view: 'table', data: 'tenants', columns: [
-        { key: 'name', label: 'BUSINESS' }, { key: 'plan', label: 'PLAN' }, { key: 'updated', label: 'UPDATED' }, { key: 'status', label: 'STATUS' },
+        { key: 'name', label: 'NAME' }, { key: 'code', label: 'CODE' }, { key: 'slug', label: 'SLUG' }, { key: 'status', label: 'STATUS' }, { key: 'businessType', label: 'BUSINESS TYPE' },
       ] },
       { screen: 'Create tenant', view: 'form', fields: [
-        { label: 'Name', value: '' }, { label: 'Slug', value: '' }, { label: 'Business type', value: 'Retail' }, { label: 'Owner', value: '' }, { label: 'Status', value: 'Trial' },
+        { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Slug', value: '' }, { label: 'Business type', value: '' }, { label: 'Owner', value: '' }, { label: 'Owner email', value: '' }, { label: 'Owner phone', value: '' },
       ] },
       { screen: 'Tenant detail', view: 'detail', data: 'tenants' },
-      { screen: 'Suspension history', view: 'table', data: 'tenants', columns: [
-        { key: 'name', label: 'BUSINESS' }, { key: 'plan', label: 'PLAN' }, { key: 'updated', label: 'UPDATED' }, { key: 'status', label: 'STATUS' },
+      { screen: 'Edit tenant', view: 'tenant-editor', data: 'tenants' },
+      { screen: 'Suspension history', view: 'table', data: 'tenants', detailTo: '/super-admin/tenant-management/tenant-detail', columns: [
+        { key: 'name', label: 'BUSINESS' }, { key: 'code', label: 'CODE' }, { key: 'slug', label: 'SLUG' }, { key: 'ownerId', label: 'OWNER ID' }, { key: 'status', label: 'STATUS' },
       ] },
     ],
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Business Types', heading: 'Business Types', subtitle: 'Define default packages for each business type', cta: 'Editor →',
-    workflow: 'Create type → assign default modules → publish', constraint: 'Business types are demonstration records.',
+    workflow: 'Create type → assign default modules → publish', constraint: 'Business types are created and updated with POST /api/v1/platform.',
     screens: [
       { screen: 'Business type list', view: 'table', data: 'businessTypes', columns: [
         { key: 'name', label: 'TYPE' }, { key: 'modules', label: 'MODULES' }, { key: 'tenants', label: 'TENANTS' }, { key: 'status', label: 'STATUS' },
       ] },
+      { screen: 'Create business type', view: 'business-type-editor', data: 'businessTypes' },
       { screen: 'Editor', view: 'business-type-editor', data: 'businessTypes' },
       { screen: 'Default module assignment', view: 'table', data: 'modules', columns: [
         { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'plans', label: 'PLANS' }, { key: 'status', label: 'STATUS' },
@@ -210,12 +212,16 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Module Management', heading: 'Module Management', subtitle: 'Control the platform module catalogue', cta: 'Detail →',
-    workflow: 'Register module → publish permissions → review tenant overrides', constraint: 'Module records are mock catalogue data.',
+    workflow: 'Register module → publish permissions → review tenant overrides', constraint: 'Modules are created and updated with POST /api/v1/platform.',
     screens: [
       { screen: 'Module catalogue', view: 'table', data: 'modules', columns: [
         { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'plans', label: 'PLANS' }, { key: 'status', label: 'STATUS' },
       ] },
+      { screen: 'Create module', view: 'form', fields: [
+        { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Permissions', value: '' }, { label: 'Dependencies', value: '' },
+      ] },
       { screen: 'Detail', view: 'detail', data: 'modules' },
+      { screen: 'Edit module', view: 'module-editor', data: 'modules' },
       { screen: 'Permission registry', view: 'table', data: 'modules', columns: [
         { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'status', label: 'STATUS' },
       ] },
@@ -226,7 +232,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Subscription Plans', heading: 'Subscription Plans', subtitle: 'Define software packages for customers', cta: 'Create/edit →',
-    workflow: 'Create plan → publish version → archive old plan', constraint: 'Plan cards use local mock pricing.',
+    workflow: 'Create plan → publish version → archive old plan', constraint: 'The platform API does not expose subscription plans yet.',
     screens: [
       { screen: 'Plan list', view: 'plans' },
       { screen: 'Create/edit', view: 'form', fields: [
@@ -240,7 +246,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Subscriptions and Billing', heading: 'Subscriptions and Billing', subtitle: 'Review tenant subscriptions and invoices', cta: 'Tenant billing detail →',
-    workflow: 'Review subscription → inspect invoice → follow renewal', constraint: 'Billing figures are demonstration values.',
+    workflow: 'Review subscription → inspect invoice → follow renewal', constraint: 'The platform API does not expose billing records yet.',
     screens: [
       { screen: 'Subscriptions list', view: 'table', data: 'subscriptions', columns: [
         { key: 'name', label: 'BUSINESS' }, { key: 'plan', label: 'PLAN' }, { key: 'renewal', label: 'RENEWAL' }, { key: 'status', label: 'STATUS' },
@@ -256,7 +262,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Feature Flags', heading: 'Feature Flags', subtitle: 'Control staged platform rollouts', cta: 'Targeting editor →',
-    workflow: 'Create flag → target audience → review rollout history', constraint: 'Flags change local demo state only.',
+    workflow: 'Create flag → target audience → review rollout history', constraint: 'The platform API does not expose feature flags yet.',
     screens: [
       { screen: 'Flag list', view: 'table', data: 'featureFlags', columns: [
         { key: 'name', label: 'FLAG' }, { key: 'audience', label: 'AUDIENCE' }, { key: 'rollout', label: 'ROLLOUT' }, { key: 'status', label: 'STATUS' },
@@ -269,7 +275,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Announcements and Maintenance', heading: 'Announcements and Maintenance', subtitle: 'Publish notices and maintenance windows', cta: 'Compose →',
-    workflow: 'Compose → preview → publish → monitor maintenance', constraint: 'Announcements stay in the frontend demo.',
+    workflow: 'Compose → preview → publish → monitor maintenance', constraint: 'The platform API does not expose announcements yet.',
     screens: [
       { screen: 'Announcement list', view: 'table', data: 'announcements', columns: [
         { key: 'name', label: 'TITLE' }, { key: 'audience', label: 'AUDIENCE' }, { key: 'date', label: 'DATE' }, { key: 'status', label: 'STATUS' },
@@ -281,7 +287,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Support Tickets', heading: 'Support Tickets', subtitle: 'Resolve customer issues with traceable support conversations', cta: 'Details →',
-    workflow: 'Reply → assign → resolve → reopen', constraint: 'Ticket records are mock support data.',
+    workflow: 'Reply → assign → resolve → reopen', constraint: 'The platform API does not expose support tickets yet.',
     screens: [
       { screen: 'Ticket inbox', view: 'table', data: 'tickets', columns: [
         { key: 'name', label: 'SUBJECT' }, { key: 'tenant', label: 'BUSINESS' }, { key: 'updated', label: 'UPDATED' }, { key: 'status', label: 'STATUS' },
@@ -296,18 +302,21 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Platform Administrators and Roles', heading: 'Platform Administrators and Roles', subtitle: 'Manage platform accounts and permissions', cta: 'Invitation →',
-    workflow: 'Invite admin → assign role → review access', constraint: 'Admin accounts are demonstration users.',
+    workflow: 'Invite admin → assign role → review access', constraint: 'Administrators are created with POST /api/v1/platform and method createAdmin.',
     screens: [
       { screen: 'Platform accounts', view: 'table', data: 'administrators', columns: [
         { key: 'name', label: 'NAME' }, { key: 'role', label: 'ROLE' }, { key: 'email', label: 'EMAIL' }, { key: 'status', label: 'STATUS' },
       ] },
       { screen: 'Invitation', view: 'form', fields: [{ label: 'Email', value: '' }, { label: 'Role', value: 'Support lead' }] },
+      { screen: 'Create admin', view: 'form', showInTabs: true, fields: [
+        { label: 'Name', value: '' }, { label: 'Email', value: '' }, { label: 'Password', value: '' },
+      ] },
       { screen: 'Role and permission editor', view: 'form', fields: [{ label: 'Role', value: 'Support lead' }, { label: 'Permissions', value: 'Tickets, tenants' }] },
     ],
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Security and Devices', heading: 'Security and Devices', subtitle: 'Review login activity, sessions, and alerts', cta: 'Session list →',
-    workflow: 'Review login → inspect session → revoke access', constraint: 'Security events are mock records.',
+    workflow: 'Review login → inspect session → revoke access', constraint: 'The platform API does not expose security events yet.',
     screens: [
       { screen: 'Login activity', view: 'table', data: 'loginActivity', columns: [
         { key: 'name', label: 'USER' }, { key: 'device', label: 'DEVICE' }, { key: 'location', label: 'LOCATION' }, { key: 'status', label: 'STATUS' },
@@ -323,7 +332,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Audit Logs', heading: 'Audit Logs', subtitle: 'Trace platform administration activity', cta: 'Detail →',
-    workflow: 'Filter events → open detail → export request', constraint: 'Audit rows are demonstration history.',
+    workflow: 'Filter events → open detail → export request', constraint: 'Audit rows are loaded from POST /api/v1/platform.',
     screens: [
       { screen: 'Audit list', view: 'table', data: 'auditLogs', columns: [
         { key: 'name', label: 'EVENT' }, { key: 'actor', label: 'ACTOR' }, { key: 'target', label: 'TARGET' }, { key: 'time', label: 'TIME' },
@@ -335,7 +344,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'System Health and Jobs', heading: 'System Health and Jobs', subtitle: 'Monitor queues and failed background jobs', cta: 'Queues →',
-    workflow: 'Review health → inspect queue → retry failed job', constraint: 'Health metrics are mock system data.',
+    workflow: 'Review health → inspect queue → retry failed job', constraint: 'The platform API does not expose system jobs yet.',
     screens: [
       { screen: 'Health overview', view: 'dashboard', dashboard: 'health' },
       { screen: 'Queues', view: 'table', data: 'jobs', columns: [
@@ -349,7 +358,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Usage and Storage', heading: 'Usage and Storage', subtitle: 'Track tenant consumption against plan limits', cta: 'Tenant usage list →',
-    workflow: 'Review usage → open tenant → send limit alert', constraint: 'Usage numbers are demonstration values.',
+    workflow: 'Review usage → open tenant → send limit alert', constraint: 'The platform API does not expose usage records yet.',
     screens: [
       { screen: 'Usage dashboard', view: 'dashboard', dashboard: 'usage' },
       { screen: 'Tenant usage list', view: 'table', data: 'tenantUsage', columns: [
@@ -362,7 +371,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Platform Settings and Analytics', heading: 'Platform Settings and Analytics', subtitle: 'Manage global settings and analytics', cta: 'Analytics trends →',
-    workflow: 'Update setting → review analytics → inspect history', constraint: 'Settings save in local demo state only.',
+    workflow: 'Update setting → review analytics → inspect history', constraint: 'Settings history uses listAuditLogs. Other settings have no platform method yet.',
     screens: [
       { screen: 'Global settings', view: 'form', fields: [{ label: 'Platform name', value: 'tenantSaaS' }, { label: 'Support email', value: 'support@example.com' }, { label: 'Default currency', value: 'USD' }] },
       { screen: 'Analytics trends', view: 'dashboard', dashboard: 'platform' },

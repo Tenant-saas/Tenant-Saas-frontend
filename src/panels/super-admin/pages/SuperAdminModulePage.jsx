@@ -1,5 +1,5 @@
-import PanelScreen from '../../../shared/components/PanelScreen.jsx';
+import SuperAdminScreenPage from './SuperAdminScreenPage.jsx';
 
 export default function SuperAdminModulePage() {
-  return <PanelScreen fallback="/super-admin/dashboard" />;
+  return <SuperAdminScreenPage fallback="/super-admin/dashboard" />;
 }

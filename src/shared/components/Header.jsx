@@ -11,6 +11,7 @@ export default function Header({
   userName,
   statusLabel,
   headerContext,
+  liveData = false,
   onMenu,
 }) {
   const navigate = useNavigate();
@@ -70,7 +71,9 @@ export default function Header({
             },
           ]}
         />
-        <span className="hidden rounded-md bg-warning-soft px-2 py-1 text-[11px] font-semibold text-warning sm:inline">Demo data</span>
+        <span className={`hidden rounded-md px-2 py-1 text-[11px] font-semibold sm:inline ${liveData ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'}`}>
+          {liveData ? 'Live API' : 'Demo data'}
+        </span>
       </div>
     </header>
   );

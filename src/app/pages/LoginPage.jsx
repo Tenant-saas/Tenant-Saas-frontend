@@ -5,7 +5,7 @@ import Button from '../../shared/components/Button.jsx';
 import CaptchaWidget from '../../shared/components/CaptchaWidget.jsx';
 import Input from '../../shared/components/Input.jsx';
 import ToastHost from '../../shared/components/ToastHost.jsx';
-import { SUPER_ADMIN_HOME, homeForSession, useAuth } from '../../shared/hooks/useAuth.jsx';
+import { homeForSession, useAuth } from '../../shared/hooks/useAuth.jsx';
 import { getAuthToken } from '../../api/axios.js';
 import { loginRequiresCaptcha } from '../../api/auth.api.js';
 import { useToast } from '../../shared/hooks/useToast.jsx';
@@ -76,11 +76,11 @@ export default function LoginPage() {
 
   const restored = sessionFromAccessToken();
   if (restored) {
-    login({
+    const next = login({
       user: restored.user,
       platformAdmin: restored.platformAdmin,
     });
-    return <Navigate to={SUPER_ADMIN_HOME} replace />;
+    return <Navigate to={homeForSession(next)} replace />;
   }
 
   function submitLogin(token = captchaToken) {

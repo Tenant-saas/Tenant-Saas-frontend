@@ -81,6 +81,13 @@ export async function getCurrentUser() {
   return session;
 }
 
+export async function acceptInvitation({ token, name, password }) {
+  const body = { token, name };
+  if (password) body.password = password;
+  const { data } = await api.post('/auth/invitations/accept', body);
+  return unwrap(data);
+}
+
 export async function requestPasswordReset({ email }) {
   const { data } = await api.post('/auth/password/reset', { email });
   return unwrap(data);

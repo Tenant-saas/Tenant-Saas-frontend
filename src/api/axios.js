@@ -2,11 +2,17 @@ import axios from 'axios';
 
 export const AUTH_SESSION_KEY = 'tenantsaas.session';
 
-export const API_BASE_URL = import.meta.env.API_BASE_URL;
+const configuredApiBaseUrl = import.meta.env.API_BASE_URL;
+const usesAbsoluteApiUrl = /^https?:\/\//i.test(String(configuredApiBaseUrl || ''));
+
+// Local Vite talks to the live API through a same-origin proxy so refresh/CSRF cookies are first-party.
+export const API_BASE_URL =
+  import.meta.env.DEV && usesAbsoluteApiUrl ? '/api/v1' : configuredApiBaseUrl;
 
 const AUTH_COOKIE_NAMES = {
   token: 'access_token',
-  csrf: 'csrf_token',
+  csrf: 'tenantsaas_csrf',
+  apiCsrf: 'csrf_token',
 };
 
 function getCookie(name) {
@@ -34,7 +40,7 @@ export function setAuthToken(token) {
 }
 
 export function getCsrfToken() {
-  return getCookie(AUTH_COOKIE_NAMES.csrf);
+  return getCookie(AUTH_COOKIE_NAMES.apiCsrf) || getCookie(AUTH_COOKIE_NAMES.csrf);
 }
 
 export function getCsrfCookie() {
@@ -48,6 +54,7 @@ export function setCsrfToken(token) {
 export function clearAuthStorage() {
   setCookie(AUTH_COOKIE_NAMES.token, null);
   setCookie(AUTH_COOKIE_NAMES.csrf, null);
+  setCookie(AUTH_COOKIE_NAMES.apiCsrf, null);
   sessionStorage.removeItem(AUTH_SESSION_KEY);
   localStorage.clear();
 }
@@ -57,7 +64,7 @@ export function getApiErrorMessage(error, fallback = 'Request failed') {
   if (payload?.error?.message) return payload.error.message;
   if (payload?.error?.details?.[0]?.message) return payload.error.details[0].message;
   if (payload?.message) return payload.message;
-  if (!error?.response) return 'Unable to reach the auth API.';
+  if (!error?.response) return 'Unable to reach the API.';
   return error?.message || fallback;
 }
 
