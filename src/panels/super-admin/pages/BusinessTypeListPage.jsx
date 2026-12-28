@@ -72,7 +72,7 @@ export default function BusinessTypeListPage() {
       />
       <WorkflowBanner
         workflow="Create type → assign default modules → use it when onboarding a tenant"
-        constraint="Records are loaded with POST /api/v1/platform and method listBusinessTypes."
+        constraint="These records stay current with the latest business type updates."
       />
     </div>
   );

@@ -4,7 +4,6 @@ import { Avatar, Chip } from '@heroui/react';
 import Button from '../../../shared/components/Button.jsx';
 import LoadingSpinner from '../../../shared/components/LoadingSpinner.jsx';
 import Modal from '../../../shared/components/Modal.jsx';
-import Select from '../../../shared/components/Select.jsx';
 import { useToast } from '../../../shared/hooks/useToast.jsx';
 import { formatDisplayDate } from '../../../shared/utils/dates.js';
 import { recordId, titleCase } from '../../../shared/utils/platformRecords.js';
@@ -33,7 +32,7 @@ function Fact({ label, value }) {
 export default function SuperAdminTenantDetail() {
   const navigate = useNavigate();
   const { push } = useToast();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const selectedId = params.get('id') || '';
   const tenantsQuery = useTenants({ limit: 100 });
   const typesQuery = useBusinessTypes({ limit: 100 });
@@ -49,22 +48,11 @@ export default function SuperAdminTenantDetail() {
   const status = titleCase(record?.status || 'Active');
   const suspended = String(record?.status || '').toLowerCase() === 'suspended';
 
-  const tenantOptions = useMemo(
-    () => tenants.map((item) => ({ value: recordId(item), label: item.name || item.code || recordId(item) })),
-    [tenants],
-  );
   const defaultModules = useMemo(() => {
     const ids = Array.isArray(businessType?.defaultModuleIds) ? businessType.defaultModuleIds.map(String) : [];
     const modules = modulesQuery.data?.items || [];
     return ids.map((id) => modules.find((item) => recordId(item) === id) || { id, name: id, code: '' });
   }, [businessType, modulesQuery.data]);
-
-  function selectTenant(id) {
-    const next = new URLSearchParams(params);
-    if (id) next.set('id', id);
-    else next.delete('id');
-    setParams(next, { replace: true });
-  }
 
   function suspend() {
     suspendMutation.mutate(recordId(record), {
@@ -86,15 +74,9 @@ export default function SuperAdminTenantDetail() {
       {loading ? <LoadingSpinner label="Loading tenant" /> : null}
       {error ? <p className="mt-4 text-sm text-warning">{error.message}</p> : null}
 
-      <div className="mt-5">
-        <Select
-          label="Tenant"
-          placeholder="Select tenant"
-          options={tenantOptions}
-          value={selectedId || null}
-          onChange={(event) => selectTenant(event.target.value ?? '')}
-        />
-      </div>
+      {!loading && !selectedId && !error ? (
+        <p className="mt-4 text-sm text-muted">Open a tenant from the tenant list to review its record.</p>
+      ) : null}
 
       {!loading && selectedId && !record && !error ? (
         <p className="mt-4 text-sm text-muted">No matching tenant was found.</p>

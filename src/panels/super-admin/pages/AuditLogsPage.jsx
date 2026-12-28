@@ -63,7 +63,7 @@ export default function AuditLogsPage() {
       ) : null}
       <WorkflowBanner
         workflow="Filter events → open detail → confirm who changed platform records"
-        constraint="Records are loaded with POST /api/v1/platform and method listAuditLogs."
+        constraint="These records stay current with the latest platform activity."
       />
     </div>
   );

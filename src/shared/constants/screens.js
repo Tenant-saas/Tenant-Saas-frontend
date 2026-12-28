@@ -161,7 +161,7 @@ export const screens = [
     subtitle: 'View platform health and subscription performance',
     cta: '+ Create tenant',
     workflow: 'Drill into businesses and subscriptions → export aggregate statistics',
-    constraint: 'Dashboard totals come from POST /api/v1/platform where the API provides them.',
+    constraint: 'Dashboard totals come from live platform records where they are available.',
     screens: [
       { screen: 'Overview', view: 'dashboard', dashboard: 'platform', ctaTo: '/super-admin/tenant-management/create-tenant' },
       { screen: 'Revenue trends', view: 'dashboard', dashboard: 'platform' },
@@ -181,7 +181,7 @@ export const screens = [
     subtitle: 'Register and manage independent businesses',
     cta: 'Create tenant →',
     workflow: 'Create tenant → invite owner → activate or suspend → review usage',
-    constraint: 'Tenant records are loaded from POST /api/v1/platform.',
+    constraint: 'Tenant records stay current with the latest platform updates.',
     screens: [
       { screen: 'Tenant list', view: 'table', data: 'tenants', columns: [
         { key: 'name', label: 'NAME' }, { key: 'code', label: 'CODE' }, { key: 'slug', label: 'SLUG' }, { key: 'status', label: 'STATUS' }, { key: 'businessType', label: 'BUSINESS TYPE' },
@@ -198,7 +198,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Business Types', heading: 'Business Types', subtitle: 'Define default packages for each business type', cta: 'Editor →',
-    workflow: 'Create type → assign default modules → publish', constraint: 'Business types are created and updated with POST /api/v1/platform.',
+    workflow: 'Create type → assign default modules → publish', constraint: 'Business types are created and updated from this console.',
     screens: [
       { screen: 'Business type list', view: 'table', data: 'businessTypes', columns: [
         { key: 'name', label: 'TYPE' }, { key: 'modules', label: 'MODULES' }, { key: 'tenants', label: 'TENANTS' }, { key: 'status', label: 'STATUS' },
@@ -212,10 +212,10 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Module Management', heading: 'Module Management', subtitle: 'Control the platform module catalogue', cta: 'Detail →',
-    workflow: 'Register module → publish permissions → review tenant overrides', constraint: 'Modules are created and updated with POST /api/v1/platform.',
+    workflow: 'Register module → publish permissions → review tenant overrides', constraint: 'Modules are created and updated from this console.',
     screens: [
       { screen: 'Module catalogue', view: 'table', data: 'modules', columns: [
-        { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'plans', label: 'PLANS' }, { key: 'status', label: 'STATUS' },
+        { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'permissions', label: 'PERMISSIONS' }, { key: 'plans', label: 'PLANS' }, { key: 'status', label: 'STATUS' },
       ] },
       { screen: 'Create module', view: 'form', fields: [
         { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Permissions', value: '' }, { label: 'Dependencies', value: '' },
@@ -225,7 +225,7 @@ export const screens = [
       { screen: 'Permission registry', view: 'table', data: 'modules', columns: [
         { key: 'name', label: 'MODULE' }, { key: 'code', label: 'CODE' }, { key: 'status', label: 'STATUS' },
       ] },
-      { screen: 'Tenant overrides', view: 'table', data: 'tenants', columns: [
+      { screen: 'Tenant overrides', view: 'table', data: 'tenants', disableRowClick: true, columns: [
         { key: 'name', label: 'BUSINESS' }, { key: 'plan', label: 'PLAN' }, { key: 'status', label: 'STATUS' },
       ] },
     ],
@@ -302,7 +302,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Platform Administrators and Roles', heading: 'Platform Administrators and Roles', subtitle: 'Manage platform accounts and permissions', cta: 'Invitation →',
-    workflow: 'Invite admin → assign role → review access', constraint: 'Administrators are created with POST /api/v1/platform and method createAdmin.',
+    workflow: 'Invite admin → assign role → review access', constraint: 'Administrators are created from this console.',
     screens: [
       { screen: 'Platform accounts', view: 'table', data: 'administrators', columns: [
         { key: 'name', label: 'NAME' }, { key: 'role', label: 'ROLE' }, { key: 'email', label: 'EMAIL' }, { key: 'status', label: 'STATUS' },
@@ -332,7 +332,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'super-admin', module: 'Audit Logs', heading: 'Audit Logs', subtitle: 'Trace platform administration activity', cta: 'Detail →',
-    workflow: 'Filter events → open detail → export request', constraint: 'Audit rows are loaded from POST /api/v1/platform.',
+    workflow: 'Filter events → open detail → export request', constraint: 'Audit rows are loaded from live platform activity.',
     screens: [
       { screen: 'Audit list', view: 'table', data: 'auditLogs', columns: [
         { key: 'name', label: 'EVENT' }, { key: 'actor', label: 'ACTOR' }, { key: 'target', label: 'TARGET' }, { key: 'time', label: 'TIME' },

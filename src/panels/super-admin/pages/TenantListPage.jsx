@@ -79,7 +79,7 @@ export default function TenantListPage({ suspendedOnly = false }) {
       />
       <WorkflowBanner
         workflow="Create tenant → invite owner → activate or suspend → review audit logs"
-        constraint="These records come from POST /api/v1/platform with method listTenants."
+        constraint="These records stay current with the latest platform updates."
       />
     </div>
   );

@@ -89,6 +89,7 @@ export default function DataTable({
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pages);
   const hasActions = Boolean(onDetail || onEdit);
+  const showActionColumn = hasActions || Boolean(onRowClick);
 
   useEffect(() => {
     setPage(1);
@@ -130,9 +131,11 @@ export default function DataTable({
                 {column.label}
               </Table.Column>
             ))}
-            <Table.Column id="actions" className="text-center">
-              {hasActions ? 'ACTION' : <span className="sr-only">Open</span>}
-            </Table.Column>
+            {showActionColumn ? (
+              <Table.Column id="actions" className="text-center">
+                {hasActions ? 'ACTION' : <span className="sr-only">Open</span>}
+              </Table.Column>
+            ) : null}
           </Table.Header>
           <Table.Body
             renderEmptyState={() => (
@@ -162,32 +165,34 @@ export default function DataTable({
                     </Table.Cell>
                   );
                 })}
-                <Table.Cell className="text-center">
-                  {hasActions ? (
-                    <div className="flex justify-center gap-1.5">
-                      {onDetail ? (
-                        <ActionIconButton
-                          label="Details"
-                          className="h-8 w-8 min-w-8 rounded-lg border border-line bg-white text-ink hover:bg-canvas"
-                          onPress={() => onDetail(row)}
-                        >
-                          <Eye className="h-4 w-4" strokeWidth={2} />
-                        </ActionIconButton>
-                      ) : null}
-                      {onEdit ? (
-                        <ActionIconButton
-                          label="Edit"
-                          className="h-8 w-8 min-w-8 rounded-lg bg-brand-soft text-brand hover:bg-[#e4e8ff]"
-                          onPress={() => onEdit(row)}
-                        >
-                          <Pencil className="h-4 w-4" strokeWidth={2} />
-                        </ActionIconButton>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <Icon name="chevron" className="ml-auto h-4 w-4 text-muted" />
-                  )}
-                </Table.Cell>
+                {showActionColumn ? (
+                  <Table.Cell className="text-center">
+                    {hasActions ? (
+                      <div className="flex justify-center gap-1.5">
+                        {onDetail ? (
+                          <ActionIconButton
+                            label="Details"
+                            className="h-8 w-8 min-w-8 rounded-lg border border-line bg-white text-ink hover:bg-canvas"
+                            onPress={() => onDetail(row)}
+                          >
+                            <Eye className="h-4 w-4" strokeWidth={2} />
+                          </ActionIconButton>
+                        ) : null}
+                        {onEdit ? (
+                          <ActionIconButton
+                            label="Edit"
+                            className="h-8 w-8 min-w-8 rounded-lg bg-brand-soft text-brand hover:bg-[#e4e8ff]"
+                            onPress={() => onEdit(row)}
+                          >
+                            <Pencil className="h-4 w-4" strokeWidth={2} />
+                          </ActionIconButton>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <Icon name="chevron" className="ml-auto h-4 w-4 text-muted" />
+                    )}
+                  </Table.Cell>
+                ) : null}
               </Table.Row>
             ))}
           </Table.Body>

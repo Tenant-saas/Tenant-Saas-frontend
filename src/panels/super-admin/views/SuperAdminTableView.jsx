@@ -8,7 +8,7 @@ import Select from '../../../shared/components/Select.jsx';
 import { recordId } from '../../../shared/utils/platformRecords.js';
 import { nextScreenPath } from '../../../shared/utils/screens.js';
 import { useAuditLogs, useBusinessTypes, useModules, useTenants } from '../../../queries/platform/platform.queries.js';
-import { isLiveData, mapPlatformRow, unavailableMessage } from '../utils/mapPlatformRows.js';
+import { isLiveData, mapPlatformRow } from '../utils/mapPlatformRows.js';
 
 function useLiveRows(screen, search, status) {
   const params = {
@@ -94,15 +94,12 @@ export default function SuperAdminTableView({ screen }) {
           onDetail={screen.detailTo ? (row) => openRecord(screen.detailTo, row) : undefined}
           onEdit={screen.editTo ? (row) => openRecord(screen.editTo, row) : undefined}
           onRowClick={
-            screen.detailTo || screen.editTo
+            screen.disableRowClick || screen.detailTo || screen.editTo
               ? undefined
               : () => navigate(nextScreenPath(screen))
           }
         />
       ) : null}
-      <p className="mt-3 text-xs text-muted">
-        {live ? 'Records loaded from POST /api/v1/platform.' : unavailableMessage(screen)}
-      </p>
     </DashboardCard>
   );
 }

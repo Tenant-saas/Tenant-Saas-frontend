@@ -62,7 +62,7 @@ export default function ModuleListPage() {
       />
       <WorkflowBanner
         workflow="Register module → attach permissions → use it as a business type default"
-        constraint="Records are loaded with POST /api/v1/platform and method listModules."
+        constraint="These records stay current with the latest catalogue updates."
       />
     </div>
   );
