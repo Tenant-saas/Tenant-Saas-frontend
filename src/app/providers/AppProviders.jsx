@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from '../../shared/hooks/useAuth.jsx';
+import { TenantSessionProvider } from '../../shared/hooks/useTenantSession.jsx';
 import { ToastProvider } from '../../shared/hooks/useToast.jsx';
 
 const queryClient = new QueryClient({
@@ -17,7 +18,9 @@ export default function AppProviders({ children }) {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ToastProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <TenantSessionProvider>{children}</TenantSessionProvider>
+          </AuthProvider>
         </ToastProvider>
       </BrowserRouter>
     </QueryClientProvider>

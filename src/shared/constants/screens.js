@@ -398,30 +398,42 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'business-admin', module: 'Branches and Warehouses', heading: 'Branches and Warehouses', subtitle: 'Manage locations and assigned staff', cta: 'Warehouse list/detail →',
-    workflow: 'Create branch → add warehouse → assign staff', constraint: 'Locations are mock business records.',
+    workflow: 'Create branch → add warehouse → assign staff', constraint: 'Branch records are loaded from POST /api/v1/tenant. Warehouse pages stay in place with their current design.',
     screens: [
       { screen: 'Branch list/detail', view: 'table', data: 'branches', columns: [
-        { key: 'name', label: 'BRANCH' }, { key: 'city', label: 'CITY' }, { key: 'staff', label: 'STAFF' }, { key: 'status', label: 'STATUS' },
+        { key: 'name', label: 'BRANCH' }, { key: 'code', label: 'CODE' }, { key: 'address', label: 'ADDRESS' }, { key: 'status', label: 'STATUS' },
       ] },
+      { screen: 'Create branch', view: 'form', fields: [
+        { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Address', value: '' }, { label: 'Phone', value: '' },
+      ] },
+      { screen: 'Branch detail', view: 'detail', data: 'branches' },
+      { screen: 'Edit branch', view: 'branch-editor', data: 'branches' },
       { screen: 'Warehouse list/detail', view: 'table', data: 'warehouses', columns: [
         { key: 'name', label: 'WAREHOUSE' }, { key: 'branch', label: 'BRANCH' }, { key: 'skuCount', label: 'SKUS' }, { key: 'status', label: 'STATUS' },
       ] },
-      { screen: 'Assigned staff', view: 'table', data: 'employees', columns: [
+      { screen: 'Assigned staff', view: 'table', data: 'memberships', columns: [
         { key: 'name', label: 'EMPLOYEE' }, { key: 'role', label: 'ROLE' }, { key: 'branch', label: 'BRANCH' }, { key: 'status', label: 'STATUS' },
       ] },
     ],
   }),
   ...defineModule({
     panel: 'business-admin', module: 'Users Employees and Roles', heading: 'Users Employees and Roles', subtitle: 'Invite staff and assign branch roles', cta: 'Employee details →',
-    workflow: 'Invite user → assign role → assign branch', constraint: 'Employee records are demonstration data.',
+    workflow: 'Invite user → assign role → assign branch', constraint: 'Memberships and roles are loaded from POST /api/v1/tenant.',
     screens: [
-      { screen: 'User list', view: 'table', data: 'employees', columns: [
-        { key: 'name', label: 'EMPLOYEE' }, { key: 'role', label: 'ROLE' }, { key: 'branch', label: 'BRANCH' }, { key: 'status', label: 'STATUS' },
+      { screen: 'User list', view: 'table', data: 'memberships', columns: [
+        { key: 'name', label: 'EMPLOYEE' }, { key: 'email', label: 'EMAIL' }, { key: 'role', label: 'ROLE' }, { key: 'status', label: 'STATUS' },
       ] },
-      { screen: 'Employee details', view: 'detail', data: 'employees' },
-      { screen: 'Invitation', view: 'form', fields: [{ label: 'Name', value: '' }, { label: 'Email', value: '' }, { label: 'Role', value: 'Cashier' }] },
-      { screen: 'Role editor', view: 'form', fields: [{ label: 'Role', value: 'Cashier' }, { label: 'Permissions', value: 'POS, customers' }] },
-      { screen: 'Branch assignments', view: 'table', data: 'employees', columns: [
+      { screen: 'Employee details', view: 'detail', data: 'memberships' },
+      { screen: 'Edit membership', view: 'membership-editor', data: 'memberships' },
+      { screen: 'Invitation', view: 'form', fields: [{ label: 'Email', value: '' }, { label: 'Role', value: '' }] },
+      { screen: 'Role list', view: 'table', data: 'roles', columns: [
+        { key: 'name', label: 'ROLE' }, { key: 'code', label: 'CODE' }, { key: 'permissions', label: 'PERMISSIONS' }, { key: 'status', label: 'STATUS' },
+      ] },
+      { screen: 'Create role', view: 'form', fields: [
+        { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Permissions', value: '' },
+      ] },
+      { screen: 'Role editor', view: 'role-editor', showInTabs: true, data: 'roles' },
+      { screen: 'Branch assignments', view: 'table', data: 'memberships', columns: [
         { key: 'name', label: 'EMPLOYEE' }, { key: 'branch', label: 'BRANCH' }, { key: 'status', label: 'STATUS' },
       ] },
     ],
@@ -671,7 +683,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'business-admin', module: 'Business Settings and Branding', heading: 'Business Settings and Branding', subtitle: 'Update profile, theme, and document settings', cta: 'Theme →',
-    workflow: 'Update profile → save branding → preview invoice', constraint: 'Settings persist in local demo state only.',
+    workflow: 'Update profile → save branding → preview invoice', constraint: 'Profile, currency, timezone, and language use getSettings and updateSettings. Theme, logo, and invoice pages stay in place.',
     screens: [
       { screen: 'Profile', view: 'form', fields: [{ label: 'Business name', value: 'Noor Trading' }, { label: 'Phone', value: '011 200 3000' }, { label: 'Email', value: 'hello@noor.example' }] },
       { screen: 'Theme', view: 'form', fields: [{ label: 'Primary color', value: '#4654d9' }, { label: 'Mode', value: 'Light' }] },
@@ -794,7 +806,7 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'business-admin', module: 'Business Audit and Activity', heading: 'Business Audit and Activity', subtitle: 'Review business activity history', cta: 'Detail →',
-    workflow: 'Filter activity → open detail → inspect timeline', constraint: 'Activity rows are demonstration history.',
+    workflow: 'Filter activity → open detail → inspect timeline', constraint: 'Audit rows are loaded from live tenant activity.',
     screens: [
       { screen: 'Audit list', view: 'table', data: 'auditLogs', columns: [
         { key: 'name', label: 'EVENT' }, { key: 'actor', label: 'ACTOR' }, { key: 'time', label: 'TIME' },

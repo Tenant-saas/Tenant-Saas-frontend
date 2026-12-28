@@ -10,4 +10,17 @@ export const queryKeys = {
     modules: (params = {}) => [...queryKeys.platform.all, 'modules', params],
     auditLogs: (params = {}) => [...queryKeys.platform.all, 'audit-logs', params],
   },
+  session: {
+    all: ['session'],
+    bootstrap: () => [...queryKeys.session.all, 'bootstrap'],
+  },
+  tenant: {
+    all: ['tenant'],
+    branches: (params = {}) => [...queryKeys.tenant.all, 'branches', params],
+    branch: (id) => [...queryKeys.tenant.all, 'branch', id],
+    roles: (params = {}) => [...queryKeys.tenant.all, 'roles', params],
+    memberships: (params = {}) => [...queryKeys.tenant.all, 'memberships', params],
+    settings: () => [...queryKeys.tenant.all, 'settings'],
+    auditLogs: (params = {}) => [...queryKeys.tenant.all, 'audit-logs', params],
+  },
 };

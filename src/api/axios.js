@@ -1,6 +1,8 @@
 import axios from 'axios';
 
 export const AUTH_SESSION_KEY = 'tenantsaas.session';
+export const TENANT_ID_KEY = 'tenantsaas.tenantId';
+export const BRANCH_ID_KEY = 'tenantsaas.branchId';
 
 const configuredApiBaseUrl = import.meta.env.API_BASE_URL;
 const usesAbsoluteApiUrl = /^https?:\/\//i.test(String(configuredApiBaseUrl || ''));
@@ -51,11 +53,31 @@ export function setCsrfToken(token) {
   setCookie(AUTH_COOKIE_NAMES.csrf, token);
 }
 
+export function getTenantId() {
+  return sessionStorage.getItem(TENANT_ID_KEY) || '';
+}
+
+export function setTenantId(tenantId) {
+  if (tenantId) sessionStorage.setItem(TENANT_ID_KEY, tenantId);
+  else sessionStorage.removeItem(TENANT_ID_KEY);
+}
+
+export function getBranchId() {
+  return sessionStorage.getItem(BRANCH_ID_KEY) || '';
+}
+
+export function setBranchId(branchId) {
+  if (branchId) sessionStorage.setItem(BRANCH_ID_KEY, branchId);
+  else sessionStorage.removeItem(BRANCH_ID_KEY);
+}
+
 export function clearAuthStorage() {
   setCookie(AUTH_COOKIE_NAMES.token, null);
   setCookie(AUTH_COOKIE_NAMES.csrf, null);
   setCookie(AUTH_COOKIE_NAMES.apiCsrf, null);
   sessionStorage.removeItem(AUTH_SESSION_KEY);
+  sessionStorage.removeItem(TENANT_ID_KEY);
+  sessionStorage.removeItem(BRANCH_ID_KEY);
   localStorage.clear();
 }
 
@@ -85,6 +107,14 @@ api.interceptors.request.use((config) => {
   }
   if (csrfToken) {
     config.headers['x-csrf-token'] = csrfToken;
+  }
+
+  const requestUrl = String(config.url || '');
+  if (requestUrl.includes('/tenant')) {
+    const tenantId = getTenantId();
+    const branchId = getBranchId();
+    if (tenantId) config.headers['x-tenant-id'] = tenantId;
+    if (branchId) config.headers['x-branch-id'] = branchId;
   }
 
   return config;

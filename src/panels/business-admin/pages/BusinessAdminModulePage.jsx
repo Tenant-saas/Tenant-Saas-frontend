@@ -1,5 +1,5 @@
-import PanelScreen from '../../../shared/components/PanelScreen.jsx';
+import BusinessAdminScreenPage from './BusinessAdminScreenPage.jsx';
 
 export default function BusinessAdminModulePage() {
-  return <PanelScreen fallback="/business-admin/dashboard" />;
+  return <BusinessAdminScreenPage fallback="/business-admin/dashboard" />;
 }
