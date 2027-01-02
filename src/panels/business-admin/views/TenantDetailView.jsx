@@ -20,7 +20,6 @@ export default function TenantDetailView({ screen }) {
   const recordKey = params.get('id');
   const dataKey = screen.data === 'employees' ? 'memberships' : screen.data;
   const branchQuery = useBranch(recordKey, { enabled: dataKey === 'branches' && Boolean(recordKey) });
-  const branchesQuery = useBranches({ limit: 100 }, { enabled: dataKey === 'branches' && !recordKey });
   const rolesQuery = useRoles({ limit: 100 }, { enabled: dataKey === 'roles' || dataKey === 'memberships' });
   const membershipsQuery = useMemberships({ limit: 100 }, { enabled: dataKey === 'memberships' });
   const membershipBranchesQuery = useBranches({ limit: 100 }, { enabled: dataKey === 'memberships' });
@@ -30,7 +29,7 @@ export default function TenantDetailView({ screen }) {
     () => ({
       roles: Object.fromEntries((rolesQuery.data?.items || []).map((item) => [recordId(item), item.name || item.code || recordId(item)])),
       branches: Object.fromEntries(
-        (membershipBranchesQuery.data?.items || []).map((item) => [recordId(item), item.name || item.code || recordId(item)]),
+        (membershipBranchesQuery.data?.items || []).map((item) => [recordId(item), item.name || item.code || '']),
       ),
     }),
     [membershipBranchesQuery.data, rolesQuery.data],
@@ -38,9 +37,7 @@ export default function TenantDetailView({ screen }) {
 
   const source =
     dataKey === 'branches'
-      ? recordKey
-        ? { data: { items: branchQuery.data ? [branchQuery.data] : [] }, isLoading: branchQuery.isLoading, error: branchQuery.error }
-        : branchesQuery
+      ? { data: { items: branchQuery.data ? [branchQuery.data] : [] }, isLoading: branchQuery.isLoading, error: branchQuery.error }
       : dataKey === 'roles'
         ? rolesQuery
         : dataKey === 'memberships'
@@ -55,7 +52,11 @@ export default function TenantDetailView({ screen }) {
 
   const record = useMemo(() => {
     const items = source.data?.items || [];
-    const match = items.find((item) => recordId(item) === recordKey) || items[0] || null;
+    const match = recordKey
+      ? items.find((item) => recordId(item) === recordKey) || (dataKey === 'branches' ? items[0] || null : null)
+      : dataKey === 'branches'
+        ? null
+        : items[0] || null;
     return match ? mapTenantRow(dataKey, match, lookups) : null;
   }, [dataKey, lookups, recordKey, source.data]);
 
@@ -71,7 +72,13 @@ export default function TenantDetailView({ screen }) {
       {sessionError ? <p className="text-sm text-warning">{sessionError.message}</p> : null}
       {!ready && !sessionLoading ? <p className="text-sm text-muted">{tenantUnavailableMessage()}</p> : null}
       {source.error ? <p className="text-sm text-warning">{source.error.message}</p> : null}
-      {ready && !source.isLoading && !record ? <p className="text-sm text-muted">No matching tenant record was found.</p> : null}
+      {ready && !source.isLoading && !record ? (
+        <p className="text-sm text-muted">
+          {dataKey === 'branches' && !recordKey
+            ? 'Open a branch from the branch list to view its details.'
+            : 'No matching tenant record was found.'}
+        </p>
+      ) : null}
       {record ? (
         <dl className="grid gap-4 md:grid-cols-2">
           {facts.map((fact) => (

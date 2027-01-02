@@ -27,6 +27,7 @@ function isEditScreen(item) {
 
 function hideFromTabs(item, screens) {
   if (item.showInTabs) return false;
+  if (item.hideFromTabs) return true;
   if (isCreateScreen(item)) return true;
   if (!screens.some((entry) => entry.view === 'table')) return false;
   if (screens[0] === item && (isRecordDetailScreen(item) || isEditScreen(item))) return false;
@@ -400,8 +401,8 @@ export const screens = [
     panel: 'business-admin', module: 'Branches and Warehouses', heading: 'Branches and Warehouses', subtitle: 'Manage locations and assigned staff', cta: 'Warehouse list/detail →',
     workflow: 'Create branch → add warehouse → assign staff', constraint: 'Branch records are loaded from POST /api/v1/tenant. Warehouse pages stay in place with their current design.',
     screens: [
-      { screen: 'Branch list/detail', view: 'table', data: 'branches', columns: [
-        { key: 'name', label: 'BRANCH' }, { key: 'code', label: 'CODE' }, { key: 'address', label: 'ADDRESS' }, { key: 'status', label: 'STATUS' },
+      { screen: 'Branch list', view: 'table', data: 'branches', disableRowClick: true, detailTo: '/business-admin/branches-and-warehouses/branch-detail', editTo: '/business-admin/branches-and-warehouses/edit-branch', cta: '+ Add Branch', ctaTo: '/business-admin/branches-and-warehouses/create-branch', columns: [
+        { key: 'name', label: 'BRANCH' }, { key: 'code', label: 'CODE' }, { key: 'address', label: 'ADDRESS' }, { key: 'phone', label: 'PHONE' }, { key: 'status', label: 'STATUS' },
       ] },
       { screen: 'Create branch', view: 'form', fields: [
         { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Address', value: '' }, { label: 'Phone', value: '' },
@@ -418,21 +419,22 @@ export const screens = [
   }),
   ...defineModule({
     panel: 'business-admin', module: 'Users Employees and Roles', heading: 'Users Employees and Roles', subtitle: 'Invite staff and assign branch roles', cta: 'Employee details →',
-    workflow: 'Invite user → assign role → assign branch', constraint: 'Memberships and roles are loaded from POST /api/v1/tenant.',
+    workflow: 'Invite user → assign role → assign branch', constraint: 'User list loads staff from POST /api/v1/tenant with method listMemberships.',
     screens: [
-      { screen: 'User list', view: 'table', data: 'memberships', columns: [
-        { key: 'name', label: 'EMPLOYEE' }, { key: 'email', label: 'EMAIL' }, { key: 'role', label: 'ROLE' }, { key: 'status', label: 'STATUS' },
+      { screen: 'User list', view: 'table', data: 'memberships', disableRowClick: true, detailTo: '/business-admin/users-employees-and-roles/employee-details', editTo: '/business-admin/users-employees-and-roles/edit-membership', cta: '+ Invite user', ctaTo: '/business-admin/users-employees-and-roles/invitation', columns: [
+        { key: 'name', label: 'EMPLOYEE' }, { key: 'email', label: 'EMAIL' }, { key: 'branch', label: 'BRANCH' }, { key: 'role', label: 'ROLE' }, { key: 'status', label: 'STATUS' },
       ] },
       { screen: 'Employee details', view: 'detail', data: 'memberships' },
       { screen: 'Edit membership', view: 'membership-editor', data: 'memberships' },
-      { screen: 'Invitation', view: 'form', fields: [{ label: 'Email', value: '' }, { label: 'Role', value: '' }] },
-      { screen: 'Role list', view: 'table', data: 'roles', columns: [
+      { screen: 'Invitation', view: 'form', hideFromTabs: true, fields: [{ label: 'Email', value: '' }, { label: 'Role', value: '' }] },
+      { screen: 'Role list', view: 'table', data: 'roles', disableRowClick: true, detailTo: '/business-admin/users-employees-and-roles/role-detail', editTo: '/business-admin/users-employees-and-roles/role-editor', cta: '+ Add Role', ctaTo: '/business-admin/users-employees-and-roles/create-role', columns: [
         { key: 'name', label: 'ROLE' }, { key: 'code', label: 'CODE' }, { key: 'permissions', label: 'PERMISSIONS' }, { key: 'status', label: 'STATUS' },
       ] },
+      { screen: 'Role detail', view: 'detail', data: 'roles' },
       { screen: 'Create role', view: 'form', fields: [
         { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Permissions', value: '' },
       ] },
-      { screen: 'Role editor', view: 'role-editor', showInTabs: true, data: 'roles' },
+      { screen: 'Role editor', view: 'role-editor', data: 'roles' },
       { screen: 'Branch assignments', view: 'table', data: 'memberships', columns: [
         { key: 'name', label: 'EMPLOYEE' }, { key: 'branch', label: 'BRANCH' }, { key: 'status', label: 'STATUS' },
       ] },

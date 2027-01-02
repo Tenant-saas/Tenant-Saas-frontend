@@ -1,15 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createIdempotencyKey } from '../../../api/tenant.api.js';
 import Button from '../../../shared/components/Button.jsx';
 import DashboardCard from '../../../shared/components/DashboardCard.jsx';
 import Input from '../../../shared/components/Input.jsx';
+import MultiSelect from '../../../shared/components/MultiSelect.jsx';
 import Select from '../../../shared/components/Select.jsx';
 import { useToast } from '../../../shared/hooks/useToast.jsx';
 import { fieldErrorsFromApi, recordId, slugifyCode, splitCsv } from '../../../shared/utils/platformRecords.js';
 import { nextScreenPath } from '../../../shared/utils/screens.js';
 import { useTenantSession } from '../../../shared/hooks/useTenantSession.jsx';
-import { useCreateBranch, useCreateRole, useInviteMembership, useRoles } from '../../../queries/tenant/tenant.queries.js';
+import { useBranches, useCreateBranch, useCreateRole, useInviteMembership, useRoles } from '../../../queries/tenant/tenant.queries.js';
 
 function workflowSteps(screen) {
   return (screen.workflow || '')
@@ -33,8 +34,11 @@ export default function TenantFormView({ screen }) {
   const [values, setValues] = useState(() => initialValues(fields));
   const [errors, setErrors] = useState({});
   const [invitationToken, setInvitationToken] = useState('');
+  const [allBranches, setAllBranches] = useState(true);
+  const [branchIds, setBranchIds] = useState([]);
   const [idempotencyKey] = useState(() => createIdempotencyKey(screen.screen === 'Invitation' ? 'invite' : 'tenant'));
   const rolesQuery = useRoles({ limit: 100 }, { enabled: screen.screen === 'Invitation' });
+  const branchesQuery = useBranches({ limit: 100 }, { enabled: screen.screen === 'Invitation' });
   const createBranchMutation = useCreateBranch();
   const createRoleMutation = useCreateRole();
   const inviteMutation = useInviteMembership();
@@ -45,6 +49,21 @@ export default function TenantFormView({ screen }) {
     () => (rolesQuery.data?.items || []).map((item) => ({ value: recordId(item), label: item.name || item.code || recordId(item) })),
     [rolesQuery.data],
   );
+  const branchOptions = useMemo(
+    () =>
+      (branchesQuery.data?.items || []).map((item) => ({
+        value: recordId(item),
+        label: item.name || item.code || recordId(item),
+      })),
+    [branchesQuery.data],
+  );
+  const allBranchIds = useMemo(() => branchOptions.map((item) => item.value).filter(Boolean), [branchOptions]);
+  const allBranchKey = allBranchIds.join(',');
+
+  useEffect(() => {
+    if (screen.screen !== 'Invitation' || !allBranches) return;
+    setBranchIds(allBranchIds);
+  }, [allBranchIds, allBranches, allBranchKey, screen.screen]);
 
   function update(label, value) {
     setValues((current) => {
@@ -55,6 +74,19 @@ export default function TenantFormView({ screen }) {
       return next;
     });
     setErrors((current) => ({ ...current, [label]: '' }));
+  }
+
+  function toggleAllBranches(checked) {
+    setAllBranches(checked);
+    setBranchIds(checked ? allBranchIds : branchIds);
+    setErrors((current) => ({ ...current, Branch: '' }));
+  }
+
+  function updateBranches(nextIds) {
+    const ids = Array.isArray(nextIds) ? nextIds.map(String).filter(Boolean) : [];
+    setBranchIds(ids);
+    setAllBranches(allBranchIds.length > 0 && ids.length === allBranchIds.length);
+    setErrors((current) => ({ ...current, Branch: '' }));
   }
 
   function requireFields(labels) {
@@ -87,7 +119,7 @@ export default function TenantFormView({ screen }) {
         {
           onSuccess: () => {
             push('Branch created');
-            navigate('/business-admin/branches-and-warehouses/branch-list-detail');
+            navigate('/business-admin/branches-and-warehouses/branch-list');
           },
           onError: (error) => {
             setErrors(fieldErrorsFromApi(error));
@@ -127,7 +159,12 @@ export default function TenantFormView({ screen }) {
     }
 
     if (screen.screen === 'Invitation') {
-      if (!requireFields(['Email', 'Role'])) {
+      const nextErrors = {};
+      if (!String(values.Email || '').trim()) nextErrors.Email = 'This field is required';
+      if (!String(values.Role || '').trim()) nextErrors.Role = 'This field is required';
+      if (!allBranches && !branchIds.length) nextErrors.Branch = 'Select at least one branch';
+      setErrors(nextErrors);
+      if (Object.keys(nextErrors).length) {
         push('Please complete the required fields.', 'warning');
         return;
       }
@@ -137,6 +174,8 @@ export default function TenantFormView({ screen }) {
           payload: {
             email: values.Email.trim(),
             roleId: values.Role,
+            allBranches,
+            branchIds: allBranches ? allBranchIds : branchIds,
           },
         },
         {
@@ -189,6 +228,31 @@ export default function TenantFormView({ screen }) {
               {errors[field.label] ? <p className="mt-1 text-xs text-warning">{errors[field.label]}</p> : null}
             </div>
           ))}
+          {screen.screen === 'Invitation' ? (
+            <div className="md:col-span-2">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="min-w-0 flex-1">
+                  <MultiSelect
+                    label="Branch"
+                    placeholder="Select branches"
+                    options={branchOptions}
+                    value={branchIds}
+                    onChange={updateBranches}
+                  />
+                </div>
+                <label className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-line bg-canvas px-3 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-line accent-brand"
+                    checked={allBranches}
+                    onChange={(event) => toggleAllBranches(event.target.checked)}
+                  />
+                  All Branch
+                </label>
+              </div>
+              {errors.Branch ? <p className="mt-1 text-xs text-warning">{errors.Branch}</p> : null}
+            </div>
+          ) : null}
           {invitationToken ? (
             <div className="md:col-span-2 rounded-xl bg-canvas px-4 py-3">
               <p className="text-sm font-medium text-ink">Invitation token</p>

@@ -41,7 +41,7 @@ export const BUSINESS_ADMIN_NAV = [
     label: 'WORKSPACE',
     items: [
       { label: 'Overview', to: '/business-admin/business-dashboard/overview', icon: 'grid' },
-      { label: 'Locations', to: '/business-admin/branches-and-warehouses/branch-list-detail', icon: 'pin' },
+      { label: 'Locations', to: '/business-admin/branches-and-warehouses/branch-list', icon: 'pin' },
       { label: 'People & roles', to: '/business-admin/users-employees-and-roles/user-list', icon: 'users' },
       { label: 'Products', to: '/business-admin/products-categories-and-attributes/product-list', icon: 'box' },
       { label: 'Customers', to: '/business-admin/customers/customer-list', icon: 'user' },

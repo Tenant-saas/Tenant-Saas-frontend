@@ -15,6 +15,18 @@ export function isLiveTenantScreen(screen) {
   return false;
 }
 
+function formatAddress(value) {
+  if (value == null || value === '') return '—';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object') {
+    const parts = [value.line1, value.line2, value.street, value.address, value.city, value.state, value.postalCode, value.country]
+      .map((part) => (part == null ? '' : String(part).trim()))
+      .filter(Boolean);
+    return parts.length ? parts.join(', ') : '—';
+  }
+  return String(value);
+}
+
 export function mapTenantRow(dataKey, record, lookups = {}) {
   const id = recordId(record);
 
@@ -49,15 +61,25 @@ export function mapTenantRow(dataKey, record, lookups = {}) {
       lookups.roles?.[roleId] ||
       pick(record, ['role.name', 'roleName', 'role'], roleId || '—');
     const branchIds = Array.isArray(record.branchIds) ? record.branchIds : [];
+    const branchNames = branchIds
+      .map((branch) => {
+        if (branch && typeof branch === 'object') {
+          return branch.name || branch.code || lookups.branches?.[recordId(branch)] || '';
+        }
+        return lookups.branches?.[String(branch)] || '';
+      })
+      .filter(Boolean);
     const branchLabel = record.allBranches
       ? 'All branches'
-      : branchIds.length
-        ? branchIds.map((branchId) => lookups.branches?.[branchId] || branchId).join(', ')
-        : pick(record, ['branch.name', 'branchName', 'branch'], '—');
+      : branchNames.length
+        ? branchNames.join(', ')
+        : pick(record, ['branch.name', 'branchName'], '—');
     return {
-      id,
+      id: id || String(record?.membershipId ?? record?.userId ?? record?.user?.id ?? record?.user?._id ?? ''),
       name: pick(record, ['user.name', 'name', 'user.email', 'email']),
       email: pick(record, ['user.email', 'email']),
+      phone: pick(record, ['user.phone', 'phone', 'user.phoneNumber', 'phoneNumber', 'user.mobile', 'mobile']),
+      address: formatAddress(record?.user?.address ?? record?.address ?? record?.user?.location ?? record?.location),
       role: roleName,
       roleId,
       branch: branchLabel,

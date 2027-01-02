@@ -73,6 +73,8 @@ export default function BusinessAdminScreenPage({ fallback }) {
         subtitle={screen.subtitle}
         cta={screen.cta}
         onCta={() => navigate(screen.ctaTo)}
+        secondaryCta={screen.secondaryCta}
+        onSecondaryCta={() => navigate(screen.secondaryCtaTo)}
       />
       {tabItems.length ? <Tabs items={tabItems} fallbackTo={screen.hideFromTabs ? screen.ctaTo : screen.listTo} /> : null}
       <div key={screen.id}>{resolveView(screen)}</div>

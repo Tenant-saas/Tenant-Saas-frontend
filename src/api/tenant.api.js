@@ -11,6 +11,8 @@ const LIST_KEYS = [
   'branches',
   'roles',
   'memberships',
+  'users',
+  'members',
   'logs',
   'auditLogs',
   'entries',
@@ -132,7 +134,14 @@ export async function updateRole(payload) {
 }
 
 export async function inviteMembership(payload, idempotencyKey) {
-  const result = await tenantAction({ method: 'inviteMembership', ...payload }, { idempotencyKey });
+  const body = {
+    method: 'inviteMembership',
+    email: payload.email,
+    roleId: payload.roleId,
+  };
+  if (payload.allBranches != null) body.allBranches = payload.allBranches;
+  if (payload.branchIds != null) body.branchIds = payload.branchIds;
+  const result = await tenantAction(body, { idempotencyKey });
   return result.data;
 }
 

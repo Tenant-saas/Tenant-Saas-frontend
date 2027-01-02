@@ -22,7 +22,7 @@ function useLiveRows(screen, search, status) {
     ...(search ? { search } : {}),
     ...(status && status !== 'All' ? { status } : {}),
   };
-  const dataKey = screen.data === 'employees' ? 'memberships' : screen.data;
+  const dataKey = screen.screen === 'User list' || screen.data === 'employees' || screen.data === 'memberships' ? 'memberships' : screen.data;
   const branchesQuery = useBranches(params, { enabled: dataKey === 'branches' });
   const rolesQuery = useRoles(params, { enabled: dataKey === 'roles' });
   const membershipsQuery = useMemberships(params, { enabled: dataKey === 'memberships' });
@@ -54,12 +54,12 @@ export default function TenantTableView({ screen }) {
   const result = useLiveRows(screen, query.trim(), status);
   const columns = screen.columns || [];
   const statusKey = columns.find((column) => column.key === 'status')?.key;
-  const dataKey = screen.data === 'employees' ? 'memberships' : screen.data;
+  const dataKey = screen.screen === 'User list' || screen.data === 'employees' || screen.data === 'memberships' ? 'memberships' : screen.data;
   const lookups = useMemo(
     () => ({
       roles: Object.fromEntries((result.roles || []).map((item) => [recordId(item), item.name || item.code || recordId(item)])),
       branches: Object.fromEntries(
-        (result.branches || []).map((item) => [recordId(item), item.name || item.code || recordId(item)]),
+        (result.branches || []).map((item) => [recordId(item), item.name || item.code || '']),
       ),
     }),
     [result.branches, result.roles],

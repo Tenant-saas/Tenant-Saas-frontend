@@ -12,6 +12,7 @@ export const businessAdminRoutes = (
     <Route path="dashboard" element={<Navigate to="/business-admin/business-dashboard/overview" replace />} />
     <Route path="settings" element={<Navigate to="/business-admin/business-settings-and-branding/profile" replace />} />
     <Route path="users" element={<Navigate to="/business-admin/users-employees-and-roles/user-list" replace />} />
+    <Route path="branches-and-warehouses/branch-list-detail" element={<Navigate to="/business-admin/branches-and-warehouses/branch-list" replace />} />
     <Route path="business-dashboard/overview" element={<BusinessDashboardOverview />} />
     {screens
       .filter((screen) => screen.path !== '/business-admin/business-dashboard/overview')

@@ -27,7 +27,7 @@ export function extractList(data) {
 }
 
 export function recordId(record) {
-  return String(record?.id ?? record?._id ?? record?.tenantId ?? record?.businessTypeId ?? '');
+  return String(record?.id ?? record?._id ?? record?.membershipId ?? record?.tenantId ?? record?.businessTypeId ?? '');
 }
 
 function compact(body) {
