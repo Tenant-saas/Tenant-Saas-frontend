@@ -68,8 +68,8 @@ export default function SuperAdminFormView({ screen }) {
     setValues((current) => {
       const next = { ...current, [label]: value };
       if (screen.screen === 'Create tenant' && label === 'Name') {
-        if (!current.Code) next.Code = slugifyCode(value).replace(/-/g, '_').toUpperCase();
-        if (!current.Slug) next.Slug = slugifyCode(value);
+        next.Slug = slugifyCode(value);
+        next.Code = next.Slug.replace(/-/g, '_');
       }
       return next;
     });
@@ -89,14 +89,15 @@ export default function SuperAdminFormView({ screen }) {
     event.preventDefault();
 
     if (screen.screen === 'Create tenant') {
-      if (!requireFields(['Name', 'Code', 'Slug', 'Business type', 'Owner', 'Owner email', 'Branch name', 'Branch code'])) {
+      if (!requireFields(['Name', 'Business type', 'Owner', 'Owner email'])) {
         push('Please complete the required fields.', 'warning');
         return;
       }
+      const slug = slugifyCode(values.Name);
       const payload = {
         name: values.Name.trim(),
-        code: values.Code.trim(),
-        slug: values.Slug.trim(),
+        code: slug.replace(/-/g, '_'),
+        slug,
         businessTypeId: String(values['Business type'] || '').trim(),
         owner: {
           name: values.Owner.trim(),
@@ -104,8 +105,8 @@ export default function SuperAdminFormView({ screen }) {
           ...(values['Owner phone']?.trim() ? { phone: values['Owner phone'].trim() } : {}),
         },
         branch: {
-          name: values['Branch name'].trim(),
-          code: values['Branch code'].trim(),
+          name: String(values['Branch name'] || 'Main Branch').trim() || 'Main Branch',
+          code: String(values['Branch code'] || 'main').trim().toLowerCase() || 'main',
         },
         ...(moduleIds.length ? { moduleIds } : {}),
       };
@@ -199,6 +200,7 @@ export default function SuperAdminFormView({ screen }) {
     push(unavailableMessage(screen), 'warning');
   }
 
+  const hiddenTenantFields = new Set(['Code', 'Slug', 'Branch name', 'Branch code']);
   const visibleFields =
     screen.screen === 'Invitation'
       ? [
@@ -207,7 +209,9 @@ export default function SuperAdminFormView({ screen }) {
           { label: 'Password', value: '' },
           { label: 'Role', value: 'Platform owner' },
         ]
-      : fields;
+      : screen.screen === 'Create tenant'
+        ? fields.filter((field) => !hiddenTenantFields.has(field.label))
+        : fields;
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1.5fr_0.8fr]">
@@ -225,7 +229,7 @@ export default function SuperAdminFormView({ screen }) {
                 />
               ) : (
                 <Input
-                  label={field.label}
+                  label={screen.screen === 'Create tenant' && field.label === 'Owner' ? 'Owner Name' : field.label}
                   type={field.label === 'Password' ? 'password' : field.label.toLowerCase().includes('email') ? 'email' : 'text'}
                   value={values[field.label] ?? ''}
                   onChange={(event) => update(field.label, event.target.value)}

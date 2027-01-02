@@ -435,7 +435,7 @@ export const screens = [
         { label: 'Name', value: '' }, { label: 'Code', value: '' }, { label: 'Permissions', value: '' },
       ] },
       { screen: 'Role editor', view: 'role-editor', data: 'roles' },
-      { screen: 'Branch assignments', view: 'table', data: 'memberships', columns: [
+      { screen: 'Branch assignments', view: 'table', data: 'memberships', disableRowClick: true, detailTo: '/business-admin/users-employees-and-roles/employee-details', columns: [
         { key: 'name', label: 'EMPLOYEE' }, { key: 'branch', label: 'BRANCH' }, { key: 'status', label: 'STATUS' },
       ] },
     ],
